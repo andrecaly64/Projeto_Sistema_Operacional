@@ -73,7 +73,7 @@ void gerador_assembly() {
     printf(".text\n");
     printf(".global main\n\n");
 
-    printf("    MOV sp, #1000\n");
+    //printf("    MOV sp, #1000\n");
     printf("    B main\n");
 
     static int formal_param_count = 0;
@@ -92,7 +92,7 @@ void gerador_assembly() {
                     printf("    STR fp, [sp, #0]\n");
                     printf("    STR lr, [sp, #4]\n");
                     printf("    ADDI fp, sp, #8\n");
-                    printf("    SUBI sp, sp, #80\n");
+                    printf("    SUBI sp, sp, #40\n");
 
                     // Inicializa a referência do vetor global na main
                     if (strcmp(atual->arg1, "main") == 0) {
@@ -261,8 +261,9 @@ void gerador_assembly() {
                 break;
 
             case OP_HALT:
-                printf("\n.L_FIM_EXECUCAO:\n");
-                printf("    B .L_FIM_EXECUCAO\n");
+                printf("    HALT\n");
+                //printf("\n.L_FIM_EXECUCAO:\n");
+                //printf("    B .L_FIM_EXECUCAO\n");
                 break;
 
             default:

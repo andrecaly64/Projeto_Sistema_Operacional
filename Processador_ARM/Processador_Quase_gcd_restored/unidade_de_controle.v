@@ -399,7 +399,8 @@ module unidade_de_controle (
     // Sinais adicionados para suporte ao SO
     output reg        sinal_cli,
     output reg        sinal_sti,
-    output reg        sinal_reti
+    output reg        sinal_reti,
+    output reg        sinal_halt
 );
 
 always @(*) begin
@@ -407,6 +408,7 @@ always @(*) begin
     sinal_cli     = 1'b0;
     sinal_sti     = 1'b0;
     sinal_reti    = 1'b0;
+    sinal_halt    = 1'b0;
     
     // Valores padrão de segurança
     OperacaoULA   = 4'b0000;
@@ -472,6 +474,7 @@ always @(*) begin
                 6'b000100: begin OperacaoULA = 4'b0001; sinal_cli  = 1'b1; end // CLI
                 6'b000101: begin OperacaoULA = 4'b0001; sinal_sti  = 1'b1; end // STI
                 6'b000110: begin OperacaoULA = 4'b0001; sinal_reti = 1'b1; end // RETI
+                6'b000111: begin OperacaoULA = 4'b0001; sinal_halt = 1'b1; end // HALT
             endcase
         end
     endcase

@@ -56,6 +56,7 @@ SYS_FUNCT = {
     "CLI":  0b000100,
     "STI":  0b000101,
     "RETI": 0b000110,
+    "HALT": 0b000111,
 }
 
 TESTS = {
@@ -64,6 +65,7 @@ TESTS = {
     3: ("03_teste_timer_quantum.s", "03_teste_timer_quantum.hex", "Bateria B2: Quantum Programavel (timer.v)"),
     4: ("04_teste_troca_contexto.s", "04_teste_troca_contexto.hex", "Bateria C: Troca de Contexto (PCBs + LCD 1007)"),
     5: ("05_teste_pilhas_isoladas.s", "05_teste_pilhas_isoladas.hex", "Bateria D: Isolamento de Pilhas (sp) e Integridade"),
+    6: ("06_teste_halt_epc_mmio.s", "06_teste_halt_epc_mmio.hex", "PC4 Etapa 1: HALT, Causa (1009) e EPC MMIO (1008)"),
 }
 
 
@@ -194,7 +196,7 @@ def build_hex_image(test_id: int) -> Path:
     while len(sector1_words) < 64:
         sector1_words.append(pad_word)
 
-    # Payload de Setor 2 para o Teste 1 (DMA em runtime copiando Setor 2 -> RAM[48])
+    # Payload de Setor 2 para Testes 1 (RAM[48]) e 6 (RAM[200])
     sector2_words: List[int] = []
     if test_id == 1:
         payload_asm = [
@@ -207,6 +209,17 @@ def build_hex_image(test_id: int) -> Path:
             "    B fim_setor2",
         ]
         sector2_words, _ = assemble_lines(payload_asm, base_addr=48)
+        while len(sector2_words) < 64:
+            sector2_words.append(0xEE000000)
+    elif test_id == 6:
+        payload_asm = [
+            "    MOV r2, #77",
+            "    OUT r2",
+            "    HALT",
+            "loop_pos_halt:",
+            "    B loop_pos_halt",
+        ]
+        sector2_words, _ = assemble_lines(payload_asm, base_addr=200)
         while len(sector2_words) < 64:
             sector2_words.append(0xEE000000)
 
@@ -278,6 +291,7 @@ class ArmPc3Simulator:
         self.modo_boot = 1
         self.interrupt_enable = 0
         self.epc = 0
+        self.reg_irq_causa = 0
         self.zero_travado = 0
         self.neg_travado = 0
         self.reg_pid_atual = 0
@@ -324,6 +338,7 @@ class ArmPc3Simulator:
         sinal_cli = 0
         sinal_sti = 0
         sinal_reti = 0
+        sinal_halt = 0
         ula_sel = 1  # pass a
 
         if op == 0b00:
@@ -361,6 +376,8 @@ class ArmPc3Simulator:
                 pc_fonte = 1
             elif cond == 0b0001 and self.zero_travado == 0:
                 pc_fonte = 1
+            elif cond == 0b0010 and self.neg_travado == 0:
+                pc_fonte = 1
         elif op == 0b11:
             if funct == 0b000001:
                 controle_out = 1
@@ -370,6 +387,8 @@ class ArmPc3Simulator:
                 sinal_sti = 1
             elif funct == 0b000110:
                 sinal_reti = 1
+            elif funct == 0b000111:
+                sinal_halt = 1
 
         # ALU + Register read
         reg_b_idx = rd if reg_fonte else rm
@@ -409,7 +428,11 @@ class ArmPc3Simulator:
         # Read memory / MMIO
         if mem_to_reg:
             if saida_ula >= 1000:
-                if addr_mem10 == 1000:
+                if addr_mem10 == 1008:
+                    dado_mem = self.epc
+                elif addr_mem10 == 1009:
+                    dado_mem = self.reg_irq_causa
+                elif addr_mem10 == 1000:
                     dado_mem = self.dma_sector
                 elif addr_mem10 == 1001:
                     dado_mem = self.dma_dest
@@ -426,7 +449,9 @@ class ArmPc3Simulator:
             dado_mult2 = saida_ula
 
         retorno_pc = 1 if (op == 0b00 and funct == 0b000010 and rd == 15) else 0
-        toma_irq = 1 if (self.irq_timer and self.interrupt_enable and self.pulso_fim) else 0
+        toma_irq_timer = 1 if (self.irq_timer and self.interrupt_enable and self.pulso_fim) else 0
+        toma_halt = 1 if (sinal_halt and self.pulso_fim) else 0
+        toma_irq = 1 if (toma_irq_timer or toma_halt) else 0
 
         pc_fonte_real = 1 if (pc_fonte or retorno_pc or travado or toma_irq or sinal_reti) else 0
         alvo_desvio = imm10 if cond == 0b1110 else ((self.prox_pc + 1) & 0x3FF)
@@ -477,7 +502,10 @@ class ArmPc3Simulator:
         elif toma_irq:
             self.interrupt_enable = 0
             self.epc = self.prox_pc & 0x3FF
+            self.reg_irq_causa = 2 if toma_halt else 1
             self.irq_entries.append(cycle)
+        elif escrita_mem and addr_mem10 == 1008:
+            self.epc = b_reg & 0x3FF
 
         # modo_boot transition
         if self.modo_boot and old_pc == 11:
@@ -629,6 +657,15 @@ def run_test(test_id: int) -> bool:
         print(f"    IRQs suportadas: {len(sim.irq_entries)} | MEM[399] (pilha P1)={p1_stack_val} | MEM[419] (pilha P2)={p2_stack_val}")
         assert p1_stack_val == 1 and p2_stack_val == 2, "Regioes de pilha P1(399) e P2(419) nao ficaram isoladas!"
         print("    [PASS] Zero corrupcao e isolamento total entre pilhas sp=400 e sp=420!")
+
+    elif test_id == 6:
+        pids = [p for _, p in sim.lcd_events]
+        vals = [v for _, _, v in sim.out_events]
+        assert 404 not in vals, f"Falha na checagem de causa/EPC (404)! vals={vals}"
+        assert pids == [0, 1, 8], f"Esperado LCD [0, 1, 8], obtido {pids}"
+        assert 77 in vals and 88 in vals, f"Esperado 77 (prog 200) e 88 (ISR HALT), obtido {vals}"
+        print(f"    Causa registrada em 1009={sim.reg_irq_causa}, EPC final={sim.epc}")
+        print("    [PASS] HALT (causa=2 em 1009), escrita/leitura de EPC (1008) e salto para slot 200 validados!")
 
     return True
 

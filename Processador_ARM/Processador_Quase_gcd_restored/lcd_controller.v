@@ -50,56 +50,58 @@ module lcd_controller (
     wire [3:0] pc_d = (pc_instrucao / 10'd10)   % 10'd10;
     wire [3:0] pc_u =  pc_instrucao % 10'd10;
 
-    // Buffer da Linha 1 (16 chars): "P:01    PC: 0016"
+        // Buffer da Linha 1 (16 chars): "Proc. Atual:  00"
     wire [7:0] linha1 [0:15];
     assign linha1[0]  = "P";
-    assign linha1[1]  = ":";
-    assign linha1[2]  = to_ascii((pid_processo / 4'd10) % 4'd10);
-    assign linha1[3]  = to_ascii(pid_processo % 4'd10);
-    assign linha1[4]  = " ";
+    assign linha1[1]  = "r";
+    assign linha1[2]  = "o";
+    assign linha1[3]  = "c";
+    assign linha1[4]  = ".";
     assign linha1[5]  = " ";
-    assign linha1[6]  = " ";
-    assign linha1[7]  = "P";
-    assign linha1[8]  = "C";
-    assign linha1[9]  = ":";
-    assign linha1[10] = " ";
-    assign linha1[11] = to_ascii(pc_m);
-    assign linha1[12] = to_ascii(pc_c);
-    assign linha1[13] = to_ascii(pc_d);
-    assign linha1[14] = to_ascii(pc_u);
-    assign linha1[15] = " ";
+    assign linha1[6]  = "A";
+    assign linha1[7]  = "t";
+    assign linha1[8]  = "u";
+    assign linha1[9]  = "a";
+    assign linha1[10] = "l";
+    assign linha1[11] = ":";
+    assign linha1[12] = " ";
+    assign linha1[13] = " ";
+    assign linha1[14] = to_ascii((pid_processo / 4'd10) % 4'd10);
+    assign linha1[15] = to_ascii(pid_processo % 4'd10);
 
-    // Buffer da Linha 2 (16 chars): "FILA: 02  03  04"
+    // Buffer da Linha 2 (16 chars): "Prog Counter:000"
     wire [7:0] linha2 [0:15];
-    assign linha2[0]  = "F";
-    assign linha2[1]  = "I";
-    assign linha2[2]  = "L";
-    assign linha2[3]  = "A";
-    assign linha2[4]  = ":";
-    assign linha2[5]  = " ";
-    assign linha2[6]  = to_ascii((prox_proc1 / 4'd10) % 4'd10);
-    assign linha2[7]  = to_ascii(prox_proc1 % 4'd10);
-    assign linha2[8]  = " ";
-    assign linha2[9]  = " ";
-    assign linha2[10] = to_ascii((prox_proc2 / 4'd10) % 4'd10);
-    assign linha2[11] = to_ascii(prox_proc2 % 4'd10);
-    assign linha2[12] = " ";
-    assign linha2[13] = " ";
-    assign linha2[14] = to_ascii((prox_proc3 / 4'd10) % 4'd10);
-    assign linha2[15] = to_ascii(prox_proc3 % 4'd10);
+    assign linha2[0]  = "P";
+    assign linha2[1]  = "r";
+    assign linha2[2]  = "o";
+    assign linha2[3]  = "g";
+    assign linha2[4]  = " ";
+    assign linha2[5]  = "C";
+    assign linha2[6]  = "o";
+    assign linha2[7]  = "u";
+    assign linha2[8]  = "n";
+    assign linha2[9]  = "t";
+    assign linha2[10] = "e";
+    assign linha2[11] = "r";
+    assign linha2[12] = ":";
+    assign linha2[13] = to_ascii(pc_c);
+    assign linha2[14] = to_ascii(pc_d);
+    assign linha2[15] = to_ascii(pc_u);
 
     // FSM de controle do LCD
-    localparam S_BOOT      = 4'd0,
-               S_INIT_1    = 4'd1, // Function Set: 8-bit, 2 lines
-               S_INIT_2    = 4'd2, // Display ON
-               S_INIT_3    = 4'd3, // Clear Display
-               S_INIT_4    = 4'd4, // Entry Mode Set
-               S_SET_LINE1 = 4'd5, // Endereço 0x80 (Linha 1)
-               S_WR_LINE1  = 4'd6,
-               S_TG_LINE1  = 4'd7,
-               S_SET_LINE2 = 4'd8, // Endereço 0xC0 (Linha 2)
-               S_WR_LINE2  = 4'd9,
-               S_TG_LINE2  = 4'd10;
+    localparam S_BOOT       = 4'd0,
+           S_INIT_1     = 4'd1,
+           S_INIT_2     = 4'd2,
+           S_INIT_3     = 4'd3,
+           S_INIT_4     = 4'd4,
+           S_SET_LINE1  = 4'd5,
+           S_WR_LINE1   = 4'd6,
+           S_TG_LINE1   = 4'd7,
+           S_HOLD_LINE1 = 4'd8,
+           S_SET_LINE2  = 4'd9,
+           S_WR_LINE2   = 4'd10,
+           S_TG_LINE2   = 4'd11,
+           S_HOLD_LINE2 = 4'd12;
 
     reg [3:0] state;
     reg [3:0] idx;
@@ -170,14 +172,19 @@ module lcd_controller (
                 end
 
                 S_TG_LINE1: begin
-                    out_en <= 1'b1;
-                    if (idx == 4'd15) begin
-                        state <= S_SET_LINE2;
-                    end else begin
-                        idx   <= idx + 1'b1;
-                        state <= S_WR_LINE1;
-                    end
-                end
+						out_en <= 1'b1;
+						if (idx == 4'd15) begin
+							state <= S_HOLD_LINE1;
+						end else begin
+							idx   <= idx + 1'b1;
+							state <= S_WR_LINE1;
+						end
+					end
+					
+					S_HOLD_LINE1: begin
+						out_en <= 1'b0;
+						state  <= S_SET_LINE2;
+					end
 
                 // Inicia escrita da Linha 2
                 S_SET_LINE2: begin
@@ -196,14 +203,19 @@ module lcd_controller (
                 end
 
                 S_TG_LINE2: begin
-                    out_en <= 1'b1;
-                    if (idx == 4'd15) begin
-                        state <= S_SET_LINE1; // Loop de atualização contínua
-                    end else begin
-                        idx   <= idx + 1'b1;
-                        state <= S_WR_LINE2;
-                    end
-                end
+							out_en <= 1'b1;
+							if (idx == 4'd15) begin
+								state <= S_HOLD_LINE2;
+							end else begin
+								idx   <= idx + 1'b1;
+								state <= S_WR_LINE2;
+							end
+					end
+					
+					S_HOLD_LINE2: begin
+						out_en <= 1'b0;
+						state  <= S_SET_LINE1;
+						end
 
                 default: state <= S_BOOT;
             endcase
