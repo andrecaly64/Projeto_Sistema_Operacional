@@ -1,14 +1,14 @@
-Analysis & Synthesis Status : Successful - Mon Nov 30 22:52:50 2026
+Analysis & Synthesis Status : Successful - Sat Dec  5 16:53:48 2026
 Quartus Prime Version : 20.1.0 Build 711 06/05/2020 SJ Lite Edition
 Revision Name : Processador
 Top-level Entity Name : Processador
 Family : Cyclone IV E
-Total logic elements : 7,451
-    Total combinational functions : 6,403
-    Dedicated logic registers : 1,312
-Total registers : 1312
+Total logic elements : 7,818
+    Total combinational functions : 6,752
+    Dedicated logic registers : 1,339
+Total registers : 1339
 Total pins : 122
 Total virtual pins : 0
-Total memory bits : 197,632
+Total memory bits : 295,936
 Embedded Multiplier 9-bit elements : 6
 Total PLLs : 0

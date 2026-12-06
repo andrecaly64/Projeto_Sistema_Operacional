@@ -279,6 +279,17 @@ void semanticAnalysis(treeNode *tree) {
     if (findSymbol(&tabela, "main", "global") == NULL) {
         fprintf(stderr, "ERRO SEMANTICO: Funcao 'main' nao encontrada.\n");
     }
+    if (findSymbol(&tabela, "peek", "global") != NULL) {
+        primitiveType peekParams[] = { Integer };
+        setSymbolParams(&tabela, "peek", "global", 1, peekParams);
+    }
+    if (findSymbol(&tabela, "poke", "global") != NULL) {
+        primitiveType pokeParams[] = { Integer, Integer };
+        setSymbolParams(&tabela, "poke", "global", 2, pokeParams);
+    }
+    if (findSymbol(&tabela, "sysexec", "global") != NULL) {
+        primitiveType sysParams[] = { Integer, Integer };
+        setSymbolParams(&tabela, "sysexec", "global", 2, sysParams);
+    }
     traverse(tree);
 }
-

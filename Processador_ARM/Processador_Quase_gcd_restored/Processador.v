@@ -26,9 +26,10 @@ wire [31:0] dado_leitura;
 wire [31:0] saida_mult2, saida_mult3;
 wire [1:0] imediato;
 reg [9:0] imm10;
+reg [11:0] imm12;
 reg [23:0] imm24;
 wire [31:0] r3, dado_reg;
-wire [9:0] endereco_pc, prox_pc, prox_pc_final;
+wire [11:0] endereco_pc, prox_pc, prox_pc_final;
 output [3:0] reg_display1, reg_display0, reg_display2, reg_display3, reg_display4, reg_display5, reg_display6, reg_display7;
 output [6:0] seg0, seg1, seg2, seg3, seg4, seg5, seg6, seg7;
 wire aguarda_botao;
@@ -47,8 +48,8 @@ end
 
 wire zero_travado, negativo_travado;
  
-wire [9:0] pular_endereco;
-wire [9:0] alvo_desvio;
+wire [11:0] pular_endereco;
+wire [11:0] alvo_desvio;
  
 wire pulso_fim;
 wire escrita_reg_real;
@@ -59,23 +60,38 @@ assign retorno_pc = (op == 2'b00) && (funct == 6'b000010) && (rd == 5'd15);
 assign travado = (aguarda_botao & botao_bruto) | espera_dma;
  
 wire pc_fonte_real;
-wire [9:0] alvo_final;
+wire [11:0] alvo_final;
 //assign pc_fonte_real = pc_fonte | retorno_pc | travado;
 //assign alvo_final = travado ? endereco_pc : (retorno_pc ? saida_ula[9:0] : alvo_desvio);
 
-assign pc_fonte_real = pc_fonte | retorno_pc | travado | toma_interrupcao | sinal_reti;
+wire eh_desvio_rel = (op == 2'b10) && (cond == 4'b1110) && ((funct == 6'b000001) || (funct == 6'b000010));
+wire eh_bl = (op == 2'b10) && (cond == 4'b1110) && (funct == 6'b000010);
+wire [11:0] offset_rel12 = {{2{imm10[9]}}, imm10};
+wire [11:0] alvo_b_incond = eh_desvio_rel ? (endereco_pc + offset_rel12) : imm12;
 
-assign alvo_final = toma_interrupcao ? 10'd4:
-	travado ? endereco_pc:
+wire eh_pulo = (pc_fonte | retorno_pc | toma_interrupcao | sinal_reti) & ~travado;
+reg bolha_fetch;
+always @(posedge clk or posedge reset) begin
+	if (reset)
+		bolha_fetch <= 1'b0;
+	else
+		bolha_fetch <= eh_pulo & ~bolha_fetch;
+end
+
+assign pc_fonte_real = pc_fonte | retorno_pc | travado | bolha_fetch | toma_interrupcao | sinal_reti;
+
+assign alvo_final = toma_interrupcao ? 12'd4:
+	(travado | bolha_fetch) ? endereco_pc:
 	sinal_reti ? epc:
-	retorno_pc ? saida_ula[9:0]:
+	retorno_pc ? saida_ula[11:0]:
 		alvo_desvio;
- 
-assign pular_endereco = prox_pc + 10'd1;
-assign alvo_desvio = (cond == 4'b1110) ? imm10 : pular_endereco;
+
+assign pular_endereco = prox_pc + 12'd1;
+assign alvo_desvio = (cond == 4'b1110) ? alvo_b_incond : pular_endereco;
 
 wire precisa_gate_reg = (op == 2'b00) && (funct != 6'b111111);
-assign escrita_reg_real = precisa_gate_reg ? (escrita_reg & pulso_fim) : escrita_reg;
+assign escrita_reg_real = eh_bl ? (~bolha_fetch) :
+	(precisa_gate_reg ? (escrita_reg & pulso_fim & ~bolha_fetch) : (escrita_reg & ~bolha_fetch));
 
 always @(*)
 begin
@@ -87,19 +103,21 @@ op = instrucao[27:26];
 funct = instrucao[25:20];
 imm10 = instrucao[9:0];
 imm24 = instrucao[23:0];
+imm12 = instrucao[11:0];
 end
 
 wire [31:0] dma_rdata;
 wire [11:0] hd_addr_wire;
 wire [31:0] hd_data_wire;
-wire [9:0] dma_ram_addr;
+wire [11:0] dma_ram_addr;
 wire [31:0] dma_ram_data;
 wire dma_ram_we;
 wire dma_busy;
 
 wire [31:0] dado_memoria_final;
-assign dado_memoria_final = (endereco_leitura[9:0] >= 10'd1000 && endereco_leitura[9:0] == 10'd1008) ? {22'd0, epc} :
-                            (endereco_leitura[9:0] >= 10'd1000 && endereco_leitura[9:0] == 10'd1009) ? {30'd0, reg_irq_causa} :
+assign dado_memoria_final = (endereco_leitura[9:0] == 10'd1008) ? {20'd0, epc} :
+                            (endereco_leitura[9:0] == 10'd1009) ? {30'd0, reg_irq_causa} :
+									 (endereco_leitura[9:0] == 10'd1011) ? hd_data_wire :
                             (endereco_leitura[9:0] >= 10'd1000) ? dma_rdata : dado_leitura;
 
 wire sinal_cli, sinal_sti, sinal_reti, sinal_halt;
@@ -107,7 +125,7 @@ wire irq_timer;
 wire [31:0] timer_rdata;
 
 reg interrupt_enable;
-reg [9:0] epc;
+reg [11:0] epc;
 reg epc_flag_z;
 reg epc_flag_n;
 reg [1:0] reg_irq_causa; // 0=nenhuma, 1=quantum(timer), 2=halt
@@ -115,14 +133,14 @@ reg [1:0] reg_irq_causa; // 0=nenhuma, 1=quantum(timer), 2=halt
 wire toma_irq_timer;
 wire toma_halt;
 wire toma_interrupcao;
-assign toma_irq_timer   = irq_timer & interrupt_enable & pulso_fim;
-assign toma_halt        = sinal_halt & pulso_fim;
+assign toma_irq_timer   = irq_timer & interrupt_enable & pulso_fim & ~bolha_fetch;
+assign toma_halt        = sinal_halt & pulso_fim & ~bolha_fetch;
 assign toma_interrupcao = toma_irq_timer | toma_halt;
 
 always @(posedge clk or posedge reset) begin
 	if (reset) begin
 		interrupt_enable <= 1'b0;
-		epc <= 10'd0;
+		epc <= 12'd0;
 		epc_flag_z <= 1'b0;
 		epc_flag_n <= 1'b0;
 		reg_irq_causa <= 2'd0;
@@ -133,12 +151,12 @@ always @(posedge clk or posedge reset) begin
 			interrupt_enable <= 1'b1;
 		end else if (toma_interrupcao) begin
 			interrupt_enable <= 1'b0;
-			epc <= travado ? endereco_pc : prox_pc[9:0];
+			epc <= travado ? endereco_pc : prox_pc[11:0];
 			epc_flag_z <= zero_travado;
 			epc_flag_n <= negativo_travado;
 			reg_irq_causa <= toma_halt ? 2'd2 : 2'd1;
 		end else if (escrita_mem && (endereco_escrita[9:0] == 10'd1008)) begin
-			epc <= saida_reg2[9:0];
+			epc <= saida_reg2[11:0];
 		end
 	end
 end		
@@ -153,6 +171,15 @@ always @(posedge clk or posedge reset) begin
     end
 end
 
+reg [3:0] reg_cmd_shell;
+always @(posedge clk or posedge reset) begin
+    if (reset) begin
+        reg_cmd_shell <= 4'd0;
+    end else if (escrita_mem && (endereco_escrita[9:0] == 10'd1012)) begin
+        reg_cmd_shell <= saida_reg2[3:0];
+    end
+end
+
 //sem bios por enquanto
 reg modo_boot;
 wire espera_dma = modo_boot && dma_busy;
@@ -160,13 +187,16 @@ wire espera_dma = modo_boot && dma_busy;
 always @(posedge clk or posedge reset) begin
     if (reset) begin
         modo_boot <= 1'b1;
-    end else if (modo_boot && (endereco_pc == 10'd11)) begin
+    end else if (modo_boot && (endereco_pc == 12'd11)) begin
         modo_boot <= 1'b0;
     end
 end
 
+wire [4:0] rd_reg_real = eh_bl ? 5'd14 : rd;
+wire [31:0] dado_reg_real = eh_bl ? {20'd0, endereco_pc + 12'd1} : dado_reg;
+
 contato1 (.clk0(clk0),.key(key),.clk(clk));
-banco_de_registradores A1(.clk(clk),.sinal_escrita(escrita_reg_real),.r1(saida_reg1),.r2(saida_reg2),.dado(dado_reg),.rn(rn),.rd(rd),.rm(saida_mult3),.r3(r3));
+banco_de_registradores A1(.clk(clk),.sinal_escrita(escrita_reg_real),.r1(saida_reg1),.r2(saida_reg2),.dado(dado_reg_real),.rn(rn),.rd(rd_reg_real),.rm(saida_mult3),.r3(r3));
 Ula T2(.r(saida_ula),.sel(operacao),.N(negativo),.Z(zero),.a(saida_reg1),.b(operando2));
 //memoria_de_instrucoes B1(.clk(clk),.q(instrucao),.addr(endereco_pc));
 
@@ -179,7 +209,19 @@ memoria_ram_intrucoes B2(.clk(clk),.addr(endereco_pc),.q(instrucao_ram),.dma_we(
 
 assign instrucao = modo_boot ? instrucao_bios : instrucao_ram;
 
-hd_emulado HD1(.clk(clk),.addr(hd_addr_wire),.q(hd_data_wire));
+reg [11:0] reg_hd_mmio_addr;
+always @(posedge clk or posedge reset) begin
+	if (reset) begin
+		reg_hd_mmio_addr <= 12'd0;
+	end else if (escrita_mem && (endereco_escrita[9:0] == 10'd1010)) begin
+		reg_hd_mmio_addr <= saida_reg2[11:0];
+	end
+end
+
+wire hd_mmio_we = escrita_mem && (endereco_escrita[9:0] == 10'd1011) && !dma_busy;
+wire [11:0] hd_addr_mux = dma_busy ? hd_addr_wire : reg_hd_mmio_addr;
+
+hd_emulado HD1(.clk(clk),.addr(hd_addr_mux),.data(saida_reg2),.we(hd_mmio_we),.q(hd_data_wire));
 
 wire [9:0] mmio_addr = escrita_mem ? endereco_escrita[9:0] : endereco_leitura[9:0];
 
@@ -234,6 +276,8 @@ lcd_controller LCD1 (
     .reset(reset),
     .pc_instrucao(endereco_pc),
     .pid_processo(reg_pid_atual),
+	 .cmd_shell(reg_cmd_shell),
+	 .esperando_btn(aguarda_botao & botao_bruto),
     .prox_proc1(prox_p1),
     .prox_proc2(prox_p2),
     .prox_proc3(prox_p3),

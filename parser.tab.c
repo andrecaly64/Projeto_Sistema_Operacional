@@ -590,7 +590,7 @@ static const yytype_int16 yyrline[] =
      221,   228,   231,   237,   243,   246,   249,   256,   259,   265,
      275,   289,   292,   298,   299,   300,   301,   302,   303,   307,
      310,   316,   317,   321,   324,   330,   331,   335,   338,   341,
-     344,   350,   357,   380,   383,   389,   392,   395
+     344,   350,   357,   403,   406,   412,   415,   418
 };
 #endif
 
@@ -1734,68 +1734,91 @@ yyreduce:
                                    {
         yyval = createActivationFunc(stmtFunc, yyvsp[-1], yyvsp[-3]->key.name);
         yyval->line = yylineno;
+        /*
         // verificação para funções input e output
-        if (strcmp(yyvsp[-3]->key.name, "input") == 0) {
+        if (strcmp($1->key.name, "input") == 0) {
              insertSymbolInTable("input", "global", FUNC, yylineno, Integer);
         }
-        else if (strcmp(yyvsp[-3]->key.name, "output") == 0) {
+        else if (strcmp($1->key.name, "output") == 0) {
              insertSymbolInTable("output", "global", FUNC, yylineno, Void);
         }
         // 2. Para outras funções (do usuário):
         // Só adicionamos a linha se ela JÁ tiver sido declarada antes.
         // Se não existir, não fazemos nada (o analisador semântico dará o erro depois).
         else {
-            Symbol *s = findSymbol(&tabela, yyvsp[-3]->key.name, "global");
+            Symbol *s = findSymbol(&tabela, $1->key.name, "global");
             if (s != NULL) {
                 addLine(s, yylineno);
             }
         }
+        */
+        if (strcmp(yyvsp[-3]->key.name, "input") == 0) {
+             insertSymbolInTable("input", "global", FUNC, yylineno, Integer);
+        }
+        else if (strcmp(yyvsp[-3]->key.name, "input1") == 0) {
+             insertSymbolInTable("input1", "global", FUNC, yylineno, Integer);
+        }
+        else if (strcmp(yyvsp[-3]->key.name, "input2") == 0) {
+             insertSymbolInTable("input2", "global", FUNC, yylineno, Integer);
+        }
+        else if (strcmp(yyvsp[-3]->key.name, "output") == 0) {
+             insertSymbolInTable("output", "global", FUNC, yylineno, Void);
+        }
+        else if (strcmp(yyvsp[-3]->key.name, "peek") == 0) {
+             insertSymbolInTable("peek", "global", FUNC, yylineno, Integer);
+        }
+        else if (strcmp(yyvsp[-3]->key.name, "poke") == 0) {
+             insertSymbolInTable("poke", "global", FUNC, yylineno, Void);
+        }
+        else if (strcmp(yyvsp[-3]->key.name, "sysexec") == 0) {
+             insertSymbolInTable("sysexec", "global", FUNC, yylineno, Integer);
+        }
     }
-#line 1755 "parser.tab.c"
+#line 1778 "parser.tab.c"
     break;
 
   case 63: /* args: arg_lista  */
-#line 380 "parser.y"
+#line 403 "parser.y"
               {
         yyval = yyvsp[0];
     }
-#line 1763 "parser.tab.c"
+#line 1786 "parser.tab.c"
     break;
 
   case 64: /* args: %empty  */
-#line 383 "parser.y"
+#line 406 "parser.y"
                   {
         yyval = NULL;
     }
-#line 1771 "parser.tab.c"
+#line 1794 "parser.tab.c"
     break;
 
   case 65: /* arg_lista: arg_lista COMMA expressao  */
-#line 389 "parser.y"
+#line 412 "parser.y"
                               {
         yyval = traversal(yyvsp[-2], yyvsp[0]); argsCount++;
     }
-#line 1779 "parser.tab.c"
+#line 1802 "parser.tab.c"
     break;
 
   case 66: /* arg_lista: expressao  */
-#line 392 "parser.y"
+#line 415 "parser.y"
                 {
         yyval = yyvsp[0]; argsCount++;
     }
-#line 1787 "parser.tab.c"
+#line 1810 "parser.tab.c"
     break;
 
   case 67: /* arg_lista: param  */
-#line 395 "parser.y"
+#line 418 "parser.y"
             { 
         yyval = yyvsp[0]; argsCount++;
     }
-#line 1795 "parser.tab.c"
+#line 1818 "parser.tab.c"
     break;
 
 
-#line 1799 "parser.tab.c"
+#line 1822 "parser.tab.c"
 
       default: break;
     }
@@ -1988,7 +2011,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 400 "parser.y"
+#line 423 "parser.y"
 
 
 

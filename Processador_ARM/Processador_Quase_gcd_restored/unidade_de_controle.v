@@ -452,7 +452,13 @@ always @(*) begin
             OperacaoULA = 4'b0101;
             RegFonte    = 1'b1;
             case(cond[3:0])
-                4'b1110: begin PCFonte = 1'b1; RegFonte = 1'b0; end // b incondicional
+                4'b1110: begin 
+						PCFonte = 1'b1; 
+						RegFonte = 1'b0;
+						if (funct == 6'b000010) begin
+							EscritaReg = 1'b1;
+						end
+					 end // b incondicional
                 4'b0000: if(Z == 1'b1)               PCFonte = 1'b1; // beq
                 4'b0001: if(Z == 1'b0)               PCFonte = 1'b1; // bne
                 4'b0010: if(N == 1'b0)               PCFonte = 1'b1; // bge

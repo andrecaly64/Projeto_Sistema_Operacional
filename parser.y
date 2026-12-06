@@ -357,6 +357,7 @@ ativacao:
     id_ativacao LPAREN args RPAREN {
         $$ = createActivationFunc(stmtFunc, $3, $1->key.name);
         $$->line = yylineno;
+        /*
         // verificação para funções input e output
         if (strcmp($1->key.name, "input") == 0) {
              insertSymbolInTable("input", "global", FUNC, yylineno, Integer);
@@ -372,6 +373,28 @@ ativacao:
             if (s != NULL) {
                 addLine(s, yylineno);
             }
+        }
+        */
+        if (strcmp($1->key.name, "input") == 0) {
+             insertSymbolInTable("input", "global", FUNC, yylineno, Integer);
+        }
+        else if (strcmp($1->key.name, "input1") == 0) {
+             insertSymbolInTable("input1", "global", FUNC, yylineno, Integer);
+        }
+        else if (strcmp($1->key.name, "input2") == 0) {
+             insertSymbolInTable("input2", "global", FUNC, yylineno, Integer);
+        }
+        else if (strcmp($1->key.name, "output") == 0) {
+             insertSymbolInTable("output", "global", FUNC, yylineno, Void);
+        }
+        else if (strcmp($1->key.name, "peek") == 0) {
+             insertSymbolInTable("peek", "global", FUNC, yylineno, Integer);
+        }
+        else if (strcmp($1->key.name, "poke") == 0) {
+             insertSymbolInTable("poke", "global", FUNC, yylineno, Void);
+        }
+        else if (strcmp($1->key.name, "sysexec") == 0) {
+             insertSymbolInTable("sysexec", "global", FUNC, yylineno, Integer);
         }
     }
     ;

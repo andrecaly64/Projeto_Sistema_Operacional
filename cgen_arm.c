@@ -22,7 +22,7 @@ int qtd_parametros = 0;
 
 void reset_memoria() {
     total_variaveis = 0;
-    offset_atual = -8;
+    offset_atual = -2;
 }
 
 int imediato(char* str) {
@@ -45,7 +45,7 @@ int get_offset(char* nome) {
         }
     }
     
-    offset_atual -= 4;
+    offset_atual -= 1;
     strcpy(TABELA_MEMORIA[total_variaveis].nome, nome);
     TABELA_MEMORIA[total_variaveis].offset = offset_atual;
     total_variaveis++;
@@ -74,7 +74,7 @@ void gerador_assembly() {
     printf(".global main\n\n");
 
     //printf("    MOV sp, #1000\n");
-    printf("    B main\n");
+    printf("    BR main\n");
 
     static int formal_param_count = 0;
 
@@ -88,11 +88,11 @@ void gerador_assembly() {
                     formal_param_count = 0;                    
                     
                     // Prólogo de função
-                    printf("    SUBI sp, sp, #8\n");
+                    printf("    SUBI sp, sp, #2\n");
                     printf("    STR fp, [sp, #0]\n");
-                    printf("    STR lr, [sp, #4]\n");
-                    printf("    ADDI fp, sp, #8\n");
-                    printf("    SUBI sp, sp, #40\n");
+                    printf("    STR lr, [sp, #1]\n");
+                    printf("    ADDI fp, sp, #2\n");
+                    printf("    SUBI sp, sp, #42\n");
 
                     // Inicializa a referência do vetor global na main
                     if (strcmp(atual->arg1, "main") == 0) {
@@ -151,10 +151,10 @@ void gerador_assembly() {
                 if (atual->op == OP_GE)  printf("    BCC\n");
                 if (atual->op == OP_EQ)  printf("    BNE\n");
                 if (atual->op == OP_NEQ) printf("    BEQ\n");
-                printf("    B .L_asm_%d\n", l_true);
+                printf("    BR .L_asm_%d\n", l_true);
 
                 printf("    SUB r2, r2, r2\n");
-                printf("    B .L_asm_%d\n", l_end);
+                printf("    BR .L_asm_%d\n", l_end);
                 
                 printf(".L_asm_%d:\n", l_true);
                 printf("    SUB r2, r2, r2\n");
@@ -170,11 +170,11 @@ void gerador_assembly() {
                 printf("    SUB r1, r1, r1\n");
                 printf("    SUB r2, r0, r1\n");
                 printf("    BNE\n");
-                printf("    B %s\n", atual->result);
+                printf("    BR %s\n", atual->result);
                 break;
 
             case OP_GOTO:
-                printf("    B %s\n", atual->result);
+                printf("    BR %s\n", atual->result);
                 break;
 
             case OP_PARAM:
@@ -202,6 +202,51 @@ void gerador_assembly() {
                     printf("    OUT r0\n");
                     qtd_parametros = 0;
                 }
+                else if (strcmp(atual->arg1, "input1") == 0) {
+                    printf("    BTN\n");
+                    printf("    IN r2\n");
+                    printf("    STR r2, [fp, #%d]\n", get_offset(atual->result));
+                }
+                else if (strcmp(atual->arg1, "input2") == 0) {
+                  printf("    BTN\n");
+                  printf("    IN2 r2\n");
+                  printf("    STR r2, [fp, #%d]\n", get_offset(atual->result));
+                }
+                else if (strcmp(atual->arg1, "peek") == 0) {
+                    if (qtd_parametros > 0) {
+                        carregar_argumento(lista_parametros[0], "r1");
+                    }
+                    printf("    LDR r0, [r1, #0]\n");
+                    if (atual->result != NULL) {
+                        printf("    STR r0, [fp, #%d]\n", get_offset(atual->result));
+                    }
+                    qtd_parametros = 0;
+                }
+                else if (strcmp(atual->arg1, "poke") == 0) {
+                    if (qtd_parametros >= 2) {
+                        carregar_argumento(lista_parametros[0], "r0");
+                        carregar_argumento(lista_parametros[1], "r1");
+                        printf("    STR r1, [r0, #0]\n");
+                    }
+                    qtd_parametros = 0;
+                }
+                else if (strcmp(atual->arg1, "sysexec") == 0) {
+                    if (qtd_parametros >= 2) {
+                        carregar_argumento(lista_parametros[0], "r0");
+                        carregar_argumento(lista_parametros[1], "r1");
+                    }
+                    int l_ret = assign_label_count++;
+                    printf("    MOV lr, #.L_asm_%d\n", l_ret);
+                    printf("    MOV r4, #256\n");
+                    printf("    ADD r4, r4, r4\n");
+                    printf("    ADD r4, r4, r4\n");
+                    printf("    CPY pc, r4\n");
+                    printf(".L_asm_%d:\n", l_ret);
+                    if (atual->result != NULL) {
+                        printf("    STR r0, [fp, #%d]\n", get_offset(atual->result));
+                    }
+                    qtd_parametros = 0;
+                }
                 else {
                     for (int p = 0; p < qtd_parametros; p++) {
                         char reg_destino[5];
@@ -210,12 +255,13 @@ void gerador_assembly() {
                     }
                     qtd_parametros = 0; 
 
-                    int l_ret = assign_label_count++;
+                    printf("    BL %s\n", atual->arg1);
+                    /*int l_ret = assign_label_count++;
                     
                     printf("    MOV r4, #.L_asm_%d\n", l_ret);
                     printf("    CPY lr, r4\n");
                     printf("    B %s\n", atual->arg1);
-                    printf(".L_asm_%d:\n", l_ret);
+                    printf(".L_asm_%d:\n", l_ret);*/
                     if (atual->result != NULL) {
                         printf("    STR r0, [fp, #%d]\n", get_offset(atual->result));
                     }
@@ -229,8 +275,8 @@ void gerador_assembly() {
                     carregar_argumento(atual->arg1, "r0");
                 }
                 // Restaura lr e o fp antigo
-                printf("    LDR lr, [fp, #-4]\n");
-                printf("    LDR r4, [fp, #-8]\n");
+                printf("    LDR lr, [fp, #-1]\n");
+                printf("    LDR r4, [fp, #-2]\n");
                 
                 // sp recupera o topo do frame anterior
                 printf("    CPY sp, fp\n");
