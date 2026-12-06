@@ -1,9 +1,11 @@
 module lcd_controller (
     input  wire        clk50M,
     input  wire        reset,
-    input  wire [9:0]  pc_instrucao,     // PC atual (0 a 1023)
+    input  wire [11:0]  pc_instrucao,     // PC atual (0 a 1023)
     input  wire [3:0]  pid_processo,     // Processo corrente (0 a 10)
-    input  wire [3:0]  prox_proc1,       // Próximo processo na fila (ex: 2)
+    input  wire [3:0]  cmd_shell,
+	 input  wire esperando_btn,
+	 input  wire [3:0]  prox_proc1,
     input  wire [3:0]  prox_proc2,       // Segundo próximo (ex: 3)
     input  wire [3:0]  prox_proc3,       // Terceiro próximo (ex: 4)
 
@@ -45,31 +47,31 @@ module lcd_controller (
     endfunction
 
     // Decomposição decimal do PC
-    wire [3:0] pc_m = (pc_instrucao / 10'd1000) % 10'd10;
-    wire [3:0] pc_c = (pc_instrucao / 10'd100)  % 10'd10;
-    wire [3:0] pc_d = (pc_instrucao / 10'd10)   % 10'd10;
-    wire [3:0] pc_u =  pc_instrucao % 10'd10;
+    wire [3:0] pc_m = (pc_instrucao / 12'd1000) % 12'd10;
+    wire [3:0] pc_c = (pc_instrucao / 12'd100)  % 12'd10;
+    wire [3:0] pc_d = (pc_instrucao / 12'd10)   % 12'd10;
+    wire [3:0] pc_u =  pc_instrucao % 12'd10;
 
-        // Buffer da Linha 1 (16 chars): "Proc. Atual:  00"
+        // Buffer da Linha 1
     wire [7:0] linha1 [0:15];
     assign linha1[0]  = "P";
-    assign linha1[1]  = "r";
-    assign linha1[2]  = "o";
-    assign linha1[3]  = "c";
-    assign linha1[4]  = ".";
-    assign linha1[5]  = " ";
-    assign linha1[6]  = "A";
-    assign linha1[7]  = "t";
-    assign linha1[8]  = "u";
-    assign linha1[9]  = "a";
-    assign linha1[10] = "l";
-    assign linha1[11] = ":";
-    assign linha1[12] = " ";
-    assign linha1[13] = " ";
-    assign linha1[14] = to_ascii((pid_processo / 4'd10) % 4'd10);
-    assign linha1[15] = to_ascii(pid_processo % 4'd10);
+    assign linha1[1]  = ":";
+    assign linha1[2]  = to_ascii((pid_processo / 4'd10) % 4'd10);
+    assign linha1[3]  = to_ascii(pid_processo % 4'd10);
+    assign linha1[4]  = " ";
+    assign linha1[5]  = "C";
+    assign linha1[6]  = "M";
+    assign linha1[7]  = "D";
+    assign linha1[8]  = ":";
+    assign linha1[9]  = to_ascii((cmd_shell / 4'd10) % 4'd10);
+    assign linha1[10] = to_ascii(cmd_shell % 4'd10);
+    assign linha1[11] = " ";
+    assign linha1[12] = esperando_btn ? "W" : "R";
+    assign linha1[13] = esperando_btn ? "A" : "U";
+    assign linha1[14] = esperando_btn ? "I" : "N";
+    assign linha1[15] = esperando_btn ? "T" : " ";
 
-    // Buffer da Linha 2 (16 chars): "Prog Counter:000"
+    // Buffer da Linha 2
     wire [7:0] linha2 [0:15];
     assign linha2[0]  = "P";
     assign linha2[1]  = "r";
@@ -81,9 +83,9 @@ module lcd_controller (
     assign linha2[7]  = "u";
     assign linha2[8]  = "n";
     assign linha2[9]  = "t";
-    assign linha2[10] = "e";
-    assign linha2[11] = "r";
-    assign linha2[12] = ":";
+    assign linha2[10] = ":";
+    assign linha2[11] = " ";
+    assign linha2[12] = to_ascii(pc_m);
     assign linha2[13] = to_ascii(pc_c);
     assign linha2[14] = to_ascii(pc_d);
     assign linha2[15] = to_ascii(pc_u);

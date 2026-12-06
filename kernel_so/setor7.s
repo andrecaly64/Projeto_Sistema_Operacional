@@ -1,13 +1,9 @@
 isr_dispatcher:
-    MOV r8, #499
-    LDR r9, [r8, #0]        @ r9 = PID_ATUAL (1 ou 2)
-    MOV r10, #1
-    SUB r8, r9, r10
-    BEQ
-    B .usa_pcb2
-    MOV r8, #450
-.salva_ctx:
-    @ Salva contexto do processo atual em [r8, #0..8]
+    MOV r8, #310
+    LDR r9, [r8, #0]        @ r9 = PID_ATUAL (0..10)
+    MOV r10, #10            @ multiplicador de tamanho do PCB (mantido ate .rr_loop)
+    MUL r8, r9, r10
+    ADDI r8, r8, #200       @ r8 = 200 + PID_ATUAL * 10
     STR r0, [r8, #0]
     STR r1, [r8, #1]
     STR r2, [r8, #2]
@@ -17,57 +13,52 @@ isr_dispatcher:
     STR sp, [r8, #6]
     STR lr, [r8, #7]
     MOV r0, #1008
-    LDR r10, [r0, #0]
-    STR r10, [r8, #8]       @ salva EPC
+    LDR r5, [r0, #0]
+    STR r5, [r8, #8]        @ salva EPC
 
-    @ Pausa/zera o Timer durante toda a ISR (evita estouro antes do RETI)
+    @ Pausa o Timer durante a ISR
     MOV r0, #0
     MOV r1, #1005
     STR r0, [r1, #0]
 
     @ Verifica causa em 1009: 1 = Quantum, 2 = HALT
-    MOV r0, #1009
-    LDR r10, [r0, #0]
-    MOV r0, #2
-    SUB r1, r10, r0
+    MOV r1, #1009
+    LDR r5, [r1, #0]
+    SUBI r1, r5, #2
     BEQ
     B .isr_quantum
 
-    @ Caso HALT: desativa PCB atual (Timer ja foi pausado)
-    MOV r0, #0
+    @ Caso HALT: desativa PCB atual (blocos em 320..329 ficam livres pelo status=0)
     STR r0, [r8, #9]
+
 .isr_quantum:
     MOV r0, #1006
     MOV r1, #1
     STR r1, [r0, #0]        @ ack Timer IRQ
 
-    @ Escalonamento Round-Robin entre PID 1 e 2
-    MOV r0, #3
-    SUB r1, r0, r9          @ r1 = outro PID
-    MOV r4, #1
-    MOV r2, #450
-    SUB r3, r1, r4
+    @ Round-Robin circular entre PID 0..10
+.rr_loop:
+    ADDI r9, r9, #1
+    SUBI r5, r9, #11
+    BNE
+    MOV r9, #0              @ se r9 == 11, volta para PID 0 (Shell)
+    MUL r8, r9, r10
+    ADDI r8, r8, #200       @ r8 = 200 + r9 * 10
+    LDR r3, [r8, #9]        @ status do candidato
+    SUBI r5, r3, #1
     BEQ
-    MOV r2, #470
-
-    LDR r3, [r2, #9]        @ outro esta ativo?
-    SUB r5, r3, r4
-    BEQ
-    B .tenta_atual
-
-    CPY r9, r1
-    CPY r8, r2
+    B .rr_loop
 
 .carrega_pcb:
-    MOV r0, #499
-    STR r9, [r0, #0]
+    MOV r0, #310
+    STR r9, [r0, #0]        @ atualiza PID_ATUAL
     MOV r0, #1007
-    STR r9, [r0, #0]
+    STR r9, [r0, #0]        @ atualiza LCD (00..10)
     LDR r0, [r8, #8]
-    MOV r1, #1008
-    STR r0, [r1, #0]        @ restaura EPC na porta 1008
+    MOV r2, #1008
+    STR r0, [r2, #0]        @ restaura EPC na porta 1008
     MOV r0, #1005
-    STR r4, [r0, #0]        @ garante Timer ligado (r4 = 1)
+    STR r1, [r0, #0]        @ religa Timer (r1 ainda vale 1)
     LDR r0, [r8, #0]
     LDR r1, [r8, #1]
     LDR r2, [r8, #2]

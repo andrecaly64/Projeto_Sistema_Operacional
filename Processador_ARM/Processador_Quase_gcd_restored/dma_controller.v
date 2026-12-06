@@ -8,13 +8,13 @@ input wire cpu_we;
 output reg [31:0] cpu_rdata;
 output wire [11:0] hd_addr;
 input wire [31:0] hd_data;
-output reg [9:0] ram_inst_addr;
+output reg [11:0] ram_inst_addr;
 output reg [31:0] ram_inst_data;
 output reg ram_inst_we;
 output wire dma_busy;
 
 reg [5:0] reg_sector;
-reg [9:0] reg_dest_addr;
+reg [11:0] reg_dest_addr;
 reg reg_start;
 
 localparam S_IDLE = 2'b00;
@@ -31,7 +31,7 @@ assign hd_addr = {reg_sector, word_count};
 always @(posedge clk or posedge reset) begin
 	if (reset) begin
 		reg_sector <= 6'd0;
-		reg_dest_addr <= 10'd0;
+		reg_dest_addr <= 12'd0;
 		reg_start <= 1'b0;
 	end else begin
 		reg_start <= 1'b0;
@@ -39,7 +39,7 @@ always @(posedge clk or posedge reset) begin
 		if (cpu_we) begin
 			case (cpu_addr)
 				10'd1000: reg_sector <= cpu_wdata[5:0];
-				10'd1001: reg_dest_addr <= cpu_wdata[9:0];
+				10'd1001: reg_dest_addr <= cpu_wdata[11:0];
 				10'd1002: reg_start <= cpu_wdata[0];
 			endcase
 		end
@@ -49,7 +49,7 @@ end
 always @(*) begin
 	case (cpu_addr)
 		10'd1000: cpu_rdata = {26'd0, reg_sector};
-		10'd1001: cpu_rdata = {22'd0, reg_dest_addr};
+		10'd1001: cpu_rdata = {20'd0, reg_dest_addr};
 		10'd1002: cpu_rdata = {31'd0, reg_start};
 		10'd1003: cpu_rdata = {31'd0, dma_busy};
 		default: cpu_rdata = 32'd0;
@@ -61,7 +61,7 @@ always @(posedge clk or posedge reset) begin
 		state <= S_IDLE;
 		word_count <= 6'd0;
 		ram_inst_we <= 1'b0;
-		ram_inst_addr <= 10'd0;
+		ram_inst_addr <= 12'd0;
 		ram_inst_data <= 32'd0;
 	end else begin
 		case (state)

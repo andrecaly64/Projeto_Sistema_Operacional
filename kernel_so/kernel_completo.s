@@ -57,22 +57,18 @@ espera_s7:
     B espera_s7
 
     B init_sistema
-.tenta_atual:
-    LDR r3, [r8, #9]
-    SUB r5, r3, r4
-    BEQ
-    B .todos_finalizados
-    B .carrega_pcb
-.todos_finalizados:
-    MOV r0, #1007
-    MOV r1, #0
-    STR r1, [r0, #0]
-    CLI
-.idle_fim:
-    B .idle_fim
-.usa_pcb2:
-    MOV r8, #470
-    B .salva_ctx
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
     NOP
     NOP
     NOP
@@ -83,65 +79,71 @@ espera_s7:
     NOP
     NOP
 init_sistema:
-    @ Carrega Usuario 1 (Setor 2 -> 200, Setor 3 -> 264)
-    MOV r1, #2
-    MOV r2, #200
-    MOV lr, #.ret_u1a
+    @ Carrega Shell (Setores 8..14 -> RAM[200..647])
+    MOV r3, #8
+    MOV r4, #200
+    MOV r5, #20
+.load_sh:
+    CPY r1, r3
+    CPY r2, r4
+    MOV lr, #.next_sh
     B dma_copia
-.ret_u1a:
-    MOV r1, #3
-    MOV r2, #264
-    MOV lr, #.ret_u1b
-    B dma_copia
-.ret_u1b:
+.next_sh:
+    ADDI r3, r3, #1
+    ADDI r4, r4, #64
+    SUB r0, r3, r5
+    BEQ
+    B .load_sh
 
-    @ Carrega Usuario 2 (Setor 5 -> 350, Setor 6 -> 414)
+    @ Carrega sysexec (Setor 5 -> 896, Setor 6 -> 960)
     MOV r1, #5
-    MOV r2, #350
-    MOV lr, #.ret_u2a
+    MOV r2, #256
+    ADD r2, r2, r2
+    ADD r2, r2. r2
+    MOV lr, #.ret_s5
     B dma_copia
-.ret_u2a:
+.ret_s5:
     MOV r1, #6
-    MOV r2, #414
-    MOV lr, #.ret_u2b
+    ADDI r2, r2, #64
+    MOV lr, #.ret_s6
     B dma_copia
-.ret_u2b:
+.ret_s6:
 
-    @ Inicializa PCB1 (450): sp=800, epc=200, ativo=1
-    MOV r8, #450
-    MOV r9, #300
+    @ Zera PCBs (200..309), PID_ATUAL (310) e mapa de blocos (320..329)
+    MOV r0, #0
+    MOV r8, #200
+    MOV r9, #335
+.zera_ram:
+    STR r0, [r8, #0]
+    ADDI r8, r8, #1
+    SUB r1, r8, r9
+    BEQ
+    B .zera_ram
+
+    @ Inicializa PCB 0 (Shell em 200): sp=440, epc=200, status=1
+    MOV r8, #200
+    MOV r9, #499
     STR r9, [r8, #6]
-    MOV r9, #200
-    STR r9, [r8, #8]
+    STR r8, [r8, #8]
     MOV r9, #1
     STR r9, [r8, #9]
 
-    @ Inicializa PCB2 (470): sp=950, epc=350, ativo=1
-    MOV r8, #470
-    MOV r9, #440
-    STR r9, [r8, #6]
-    MOV r9, #350
-    STR r9, [r8, #8]
-    MOV r9, #1
-    STR r9, [r8, #9]
-
-    @ PID_ATUAL = 1, LCD = P:1, Timer quantum = 25
-    MOV r8, #499
-    STR r9, [r8, #0]
+    @ LCD = PID 0 (00), Timer quantum = 500 (~10s)
     MOV r8, #1007
-    STR r9, [r8, #0]
+    STR r0, [r8, #0]
     MOV r8, #1004
-    MOV r10, #200
+    MOV r10, #500
+    ADD r10, r10, r10
     STR r10, [r8, #0]
     MOV r8, #1006
     STR r9, [r8, #0]
     MOV r8, #1005
     STR r9, [r8, #0]
 
-    @ Entra no Usuario 1 (RAM[200]) com pilha sp=800
-    MOV sp, #300
+    @ Entra no Shell (RAM[200]) com pilha sp=499
+    MOV sp, #499
     MOV r8, #1008
-    MOV r10, #200
+    MOV r10, #200           @ EPC = 200 (Shell)
     STR r10, [r8, #0]
     RETI
 
@@ -156,25 +158,16 @@ dma_copia:
 .dma_wait:
     MOV r8, #1003
     LDR r9, [r8, #0]
-    MOV r10, #0
-    SUB r0, r9, r10
+    SUBI r0, r9, #0
     BEQ
     B .dma_wait
     CPY pc, lr
-    NOP
-    NOP
-    NOP
-    NOP
 isr_dispatcher:
-    MOV r8, #499
-    LDR r9, [r8, #0]        @ r9 = PID_ATUAL (1 ou 2)
-    MOV r10, #1
-    SUB r8, r9, r10
-    BEQ
-    B .usa_pcb2
-    MOV r8, #450
-.salva_ctx:
-    @ Salva contexto do processo atual em [r8, #0..8]
+    MOV r8, #310
+    LDR r9, [r8, #0]        @ r9 = PID_ATUAL (0..10)
+    MOV r10, #10            @ multiplicador de tamanho do PCB (mantido ate .rr_loop)
+    MUL r8, r9, r10
+    ADDI r8, r8, #200       @ r8 = 200 + PID_ATUAL * 10
     STR r0, [r8, #0]
     STR r1, [r8, #1]
     STR r2, [r8, #2]
@@ -184,57 +177,52 @@ isr_dispatcher:
     STR sp, [r8, #6]
     STR lr, [r8, #7]
     MOV r0, #1008
-    LDR r10, [r0, #0]
-    STR r10, [r8, #8]       @ salva EPC
+    LDR r5, [r0, #0]
+    STR r5, [r8, #8]        @ salva EPC
 
-    @ Pausa/zera o Timer durante toda a ISR (evita estouro antes do RETI)
+    @ Pausa o Timer durante a ISR
     MOV r0, #0
     MOV r1, #1005
     STR r0, [r1, #0]
 
     @ Verifica causa em 1009: 1 = Quantum, 2 = HALT
-    MOV r0, #1009
-    LDR r10, [r0, #0]
-    MOV r0, #2
-    SUB r1, r10, r0
+    MOV r1, #1009
+    LDR r5, [r1, #0]
+    SUBI r1, r5, #2
     BEQ
     B .isr_quantum
 
-    @ Caso HALT: desativa PCB atual (Timer ja foi pausado)
-    MOV r0, #0
+    @ Caso HALT: desativa PCB atual (blocos em 320..329 ficam livres pelo status=0)
     STR r0, [r8, #9]
+
 .isr_quantum:
     MOV r0, #1006
     MOV r1, #1
     STR r1, [r0, #0]        @ ack Timer IRQ
 
-    @ Escalonamento Round-Robin entre PID 1 e 2
-    MOV r0, #3
-    SUB r1, r0, r9          @ r1 = outro PID
-    MOV r4, #1
-    MOV r2, #450
-    SUB r3, r1, r4
+    @ Round-Robin circular entre PID 0..10
+.rr_loop:
+    ADDI r9, r9, #1
+    SUBI r5, r9, #11
+    BNE
+    MOV r9, #0              @ se r9 == 11, volta para PID 0 (Shell)
+    MUL r8, r9, r10
+    ADDI r8, r8, #200       @ r8 = 200 + r9 * 10
+    LDR r3, [r8, #9]        @ status do candidato
+    SUBI r5, r3, #1
     BEQ
-    MOV r2, #470
-
-    LDR r3, [r2, #9]        @ outro esta ativo?
-    SUB r5, r3, r4
-    BEQ
-    B .tenta_atual
-
-    CPY r9, r1
-    CPY r8, r2
+    B .rr_loop
 
 .carrega_pcb:
-    MOV r0, #499
-    STR r9, [r0, #0]
+    MOV r0, #310
+    STR r9, [r0, #0]        @ atualiza PID_ATUAL
     MOV r0, #1007
-    STR r9, [r0, #0]
+    STR r9, [r0, #0]        @ atualiza LCD (00..10)
     LDR r0, [r8, #8]
-    MOV r1, #1008
-    STR r0, [r1, #0]        @ restaura EPC na porta 1008
+    MOV r2, #1008
+    STR r0, [r2, #0]        @ restaura EPC na porta 1008
     MOV r0, #1005
-    STR r4, [r0, #0]        @ garante Timer ligado (r4 = 1)
+    STR r1, [r0, #0]        @ religa Timer (r1 ainda vale 1)
     LDR r0, [r8, #0]
     LDR r1, [r8, #1]
     LDR r2, [r8, #2]
@@ -244,4 +232,11 @@ isr_dispatcher:
     LDR sp, [r8, #6]
     LDR lr, [r8, #7]
     RETI
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
     NOP

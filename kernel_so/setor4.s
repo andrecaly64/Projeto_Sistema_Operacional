@@ -1,63 +1,69 @@
 init_sistema:
-    @ Carrega Usuario 1 (Setor 2 -> 200, Setor 3 -> 264)
-    MOV r1, #2
-    MOV r2, #200
-    MOV lr, #.ret_u1a
+    @ Carrega Shell (Setores 8..14 -> RAM[200..647])
+    MOV r3, #8
+    MOV r4, #200
+    MOV r5, #20
+.load_sh:
+    CPY r1, r3
+    CPY r2, r4
+    MOV lr, #.next_sh
     B dma_copia
-.ret_u1a:
-    MOV r1, #3
-    MOV r2, #264
-    MOV lr, #.ret_u1b
-    B dma_copia
-.ret_u1b:
+.next_sh:
+    ADDI r3, r3, #1
+    ADDI r4, r4, #64
+    SUB r0, r3, r5
+    BEQ
+    B .load_sh
 
-    @ Carrega Usuario 2 (Setor 5 -> 350, Setor 6 -> 414)
+    @ Carrega sysexec (Setor 5 -> 896, Setor 6 -> 960)
     MOV r1, #5
-    MOV r2, #350
-    MOV lr, #.ret_u2a
+    MOV r2, #256
+    ADD r2, r2, r2
+    ADD r2, r2. r2
+    MOV lr, #.ret_s5
     B dma_copia
-.ret_u2a:
+.ret_s5:
     MOV r1, #6
-    MOV r2, #414
-    MOV lr, #.ret_u2b
+    ADDI r2, r2, #64
+    MOV lr, #.ret_s6
     B dma_copia
-.ret_u2b:
+.ret_s6:
 
-    @ Inicializa PCB1 (450): sp=800, epc=200, ativo=1
-    MOV r8, #450
-    MOV r9, #300
+    @ Zera PCBs (200..309), PID_ATUAL (310) e mapa de blocos (320..329)
+    MOV r0, #0
+    MOV r8, #200
+    MOV r9, #335
+.zera_ram:
+    STR r0, [r8, #0]
+    ADDI r8, r8, #1
+    SUB r1, r8, r9
+    BEQ
+    B .zera_ram
+
+    @ Inicializa PCB 0 (Shell em 200): sp=440, epc=200, status=1
+    MOV r8, #200
+    MOV r9, #499
     STR r9, [r8, #6]
-    MOV r9, #200
-    STR r9, [r8, #8]
+    STR r8, [r8, #8]
     MOV r9, #1
     STR r9, [r8, #9]
 
-    @ Inicializa PCB2 (470): sp=950, epc=350, ativo=1
-    MOV r8, #470
-    MOV r9, #440
-    STR r9, [r8, #6]
-    MOV r9, #350
-    STR r9, [r8, #8]
-    MOV r9, #1
-    STR r9, [r8, #9]
-
-    @ PID_ATUAL = 1, LCD = P:1, Timer quantum = 25
-    MOV r8, #499
-    STR r9, [r8, #0]
+    @ LCD = PID 0 (00), Timer quantum = 500 (~10s)
     MOV r8, #1007
-    STR r9, [r8, #0]
+    STR r0, [r8, #0]
     MOV r8, #1004
-    MOV r10, #200
+    MOV r10, #500
+    ADD r10, r10, r10
     STR r10, [r8, #0]
     MOV r8, #1006
     STR r9, [r8, #0]
     MOV r8, #1005
     STR r9, [r8, #0]
 
-    @ Entra no Usuario 1 (RAM[200]) com pilha sp=800
-    MOV sp, #300
+    @ Entra no Shell (RAM[200]) com pilha sp=499
+    MOV sp, #499
     MOV r8, #1008
-    MOV r10, #200
+    MOV r10, #200           @ EPC = 200 (Shell)
     STR r10, [r8, #0]
     RETI
 
@@ -72,8 +78,7 @@ dma_copia:
 .dma_wait:
     MOV r8, #1003
     LDR r9, [r8, #0]
-    MOV r10, #0
-    SUB r0, r9, r10
+    SUBI r0, r9, #0
     BEQ
     B .dma_wait
     CPY pc, lr

@@ -79,20 +79,20 @@ RESERVED_INPUT               : A8        :        :                   :         
 VCCIO8                       : A9        : power  :                   : 2.5V    : 8         :                
 RESERVED_INPUT               : A10       :        :                   :         : 8         :                
 RESERVED_INPUT               : A11       :        :                   :         : 8         :                
-RESERVED_INPUT               : A12       :        :                   :         : 8         :                
+reg_display5[2]              : A12       : output : 2.5 V             :         : 8         : N              
 VCCIO8                       : A13       : power  :                   : 2.5V    : 8         :                
 GND+                         : A14       :        :                   :         : 8         :                
 GND+                         : A15       :        :                   :         : 7         :                
 VCCIO7                       : A16       : power  :                   : 2.5V    : 7         :                
 RESERVED_INPUT               : A17       :        :                   :         : 7         :                
-RESERVED_INPUT               : A18       :        :                   :         : 7         :                
-reg_display3[2]              : A19       : output : 2.5 V             :         : 7         : N              
+reg_display0[1]              : A18       : output : 2.5 V             :         : 7         : N              
+RESERVED_INPUT               : A19       :        :                   :         : 7         :                
 VCCIO7                       : A20       : power  :                   : 2.5V    : 7         :                
 RESERVED_INPUT               : A21       :        :                   :         : 7         :                
 RESERVED_INPUT               : A22       :        :                   :         : 7         :                
 RESERVED_INPUT               : A23       :        :                   :         : 7         :                
 VCCIO7                       : A24       : power  :                   : 2.5V    : 7         :                
-reg_display6[3]              : A25       : output : 2.5 V             :         : 7         : N              
+RESERVED_INPUT               : A25       :        :                   :         : 7         :                
 RESERVED_INPUT               : A26       :        :                   :         : 7         :                
 VCCIO7                       : A27       : power  :                   : 2.5V    : 7         :                
 VCCIO2                       : AA1       : power  :                   : 2.5V    : 2         :                
@@ -133,7 +133,7 @@ RESERVED_INPUT               : AB7       :        :                   :         
 RESERVED_INPUT               : AB8       :        :                   :         : 3         :                
 RESERVED_INPUT               : AB9       :        :                   :         : 3         :                
 RESERVED_INPUT               : AB10      :        :                   :         : 3         :                
-RESERVED_INPUT               : AB11      :        :                   :         : 3         :                
+reg_display4[3]              : AB11      : output : 2.5 V             :         : 3         : N              
 RESERVED_INPUT               : AB12      :        :                   :         : 3         :                
 RESERVED_INPUT               : AB13      :        :                   :         : 3         :                
 RESERVED_INPUT               : AB14      :        :                   :         : 3         :                
@@ -154,7 +154,7 @@ RESERVED_INPUT               : AB28      :        :                   :         
 RESERVED_INPUT               : AC1       :        :                   :         : 2         :                
 RESERVED_INPUT               : AC2       :        :                   :         : 2         :                
 RESERVED_INPUT               : AC3       :        :                   :         : 2         :                
-reg_display6[2]              : AC4       : output : 2.5 V             :         : 2         : N              
+RESERVED_INPUT               : AC4       :        :                   :         : 2         :                
 RESERVED_INPUT               : AC5       :        :                   :         : 2         :                
 GND                          : AC6       : gnd    :                   :         :           :                
 RESERVED_INPUT               : AC7       :        :                   :         : 3         :                
@@ -164,7 +164,7 @@ RESERVED_INPUT               : AC10      :        :                   :         
 RESERVED_INPUT               : AC11      :        :                   :         : 3         :                
 RESERVED_INPUT               : AC12      :        :                   :         : 3         :                
 GND                          : AC13      : gnd    :                   :         :           :                
-reg_display5[0]              : AC14      : output : 2.5 V             :         : 3         : N              
+RESERVED_INPUT               : AC14      :        :                   :         : 3         :                
 RESERVED_INPUT               : AC15      :        :                   :         : 4         :                
 GND                          : AC16      : gnd    :                   :         :           :                
 seg6[6]                      : AC17      : output : 2.5 V             :         : 4         : Y              
@@ -186,7 +186,7 @@ RESERVED_INPUT               : AD4       :        :                   :         
 RESERVED_INPUT               : AD5       :        :                   :         : 3         :                
 VCCIO3                       : AD6       : power  :                   : 2.5V    : 3         :                
 RESERVED_INPUT               : AD7       :        :                   :         : 3         :                
-reg_display4[1]              : AD8       : output : 2.5 V             :         : 3         : N              
+RESERVED_INPUT               : AD8       :        :                   :         : 3         :                
 VCCIO3                       : AD9       : power  :                   : 2.5V    : 3         :                
 RESERVED_INPUT               : AD10      :        :                   :         : 3         :                
 RESERVED_INPUT               : AD11      :        :                   :         : 3         :                
@@ -204,7 +204,7 @@ key                          : AD22      : input  : 2.5 V             :         
 VCCIO4                       : AD23      : power  :                   : 2.5V    : 4         :                
 seg3[4]                      : AD24      : output : 2.5 V             :         : 4         : Y              
 RESERVED_INPUT               : AD25      :        :                   :         : 4         :                
-RESERVED_INPUT               : AD26      :        :                   :         : 5         :                
+reg_display4[0]              : AD26      : output : 2.5 V             :         : 5         : N              
 RESERVED_INPUT               : AD27      :        :                   :         : 5         :                
 RESERVED_INPUT               : AD28      :        :                   :         : 5         :                
 RESERVED_INPUT               : AE1       :        :                   :         : 2         :                
@@ -214,7 +214,7 @@ RESERVED_INPUT               : AE4       :        :                   :         
 RESERVED_INPUT               : AE5       :        :                   :         : 3         :                
 RESERVED_INPUT               : AE6       :        :                   :         : 3         :                
 RESERVED_INPUT               : AE7       :        :                   :         : 3         :                
-reg_display5[1]              : AE8       : output : 2.5 V             :         : 3         : N              
+RESERVED_INPUT               : AE8       :        :                   :         : 3         :                
 RESERVED_INPUT               : AE9       :        :                   :         : 3         :                
 RESERVED_INPUT               : AE10      :        :                   :         : 3         :                
 RESERVED_INPUT               : AE11      :        :                   :         : 3         :                
@@ -226,7 +226,7 @@ imm8[2]                      : AE16      : input  : 2.5 V             :         
 seg7[1]                      : AE17      : output : 2.5 V             :         : 4         : Y              
 seg4[6]                      : AE18      : output : 2.5 V             :         : 4         : Y              
 seg4[4]                      : AE19      : output : 2.5 V             :         : 4         : Y              
-RESERVED_INPUT               : AE20      :        :                   :         : 4         :                
+reg_display6[3]              : AE20      : output : 2.5 V             :         : 4         : N              
 imm8_2[2]                    : AE21      : input  : 2.5 V             :         : 4         : Y              
 imm8_2[5]                    : AE22      : input  : 2.5 V             :         : 4         : Y              
 RESERVED_INPUT               : AE23      :        :                   :         : 4         :                
@@ -274,7 +274,7 @@ RESERVED_INPUT               : AG8       :        :                   :         
 GND                          : AG9       : gnd    :                   :         :           :                
 RESERVED_INPUT               : AG10      :        :                   :         : 3         :                
 RESERVED_INPUT               : AG11      :        :                   :         : 3         :                
-reg_display0[0]              : AG12      : output : 2.5 V             :         : 3         : N              
+RESERVED_INPUT               : AG12      :        :                   :         : 3         :                
 GND                          : AG13      : gnd    :                   :         :           :                
 GND+                         : AG14      :        :                   :         : 3         :                
 GND+                         : AG15      :        :                   :         : 4         :                
@@ -320,11 +320,11 @@ VCCIO4                       : AH27      : power  :                   : 2.5V    
 VCCIO1                       : B1        : power  :                   : 2.5V    : 1         :                
 GND                          : B2        : gnd    :                   :         :           :                
 RESERVED_INPUT               : B3        :        :                   :         : 8         :                
-RESERVED_INPUT               : B4        :        :                   :         : 8         :                
+reg_display6[2]              : B4        : output : 2.5 V             :         : 8         : N              
 GND                          : B5        : gnd    :                   :         :           :                
-reg_display4[3]              : B6        : output : 2.5 V             :         : 8         : N              
+RESERVED_INPUT               : B6        :        :                   :         : 8         :                
 RESERVED_INPUT               : B7        :        :                   :         : 8         :                
-reg_display6[0]              : B8        : output : 2.5 V             :         : 8         : N              
+RESERVED_INPUT               : B8        :        :                   :         : 8         :                
 GND                          : B9        : gnd    :                   :         :           :                
 RESERVED_INPUT               : B10       :        :                   :         : 8         :                
 RESERVED_INPUT               : B11       :        :                   :         : 8         :                
@@ -352,12 +352,12 @@ RESERVED_INPUT               : C4        :        :                   :         
 RESERVED_INPUT               : C5        :        :                   :         : 8         :                
 RESERVED_INPUT               : C6        :        :                   :         : 8         :                
 RESERVED_INPUT               : C7        :        :                   :         : 8         :                
-RESERVED_INPUT               : C8        :        :                   :         : 8         :                
+reg_display5[3]              : C8        : output : 2.5 V             :         : 8         : N              
 RESERVED_INPUT               : C9        :        :                   :         : 8         :                
 RESERVED_INPUT               : C10       :        :                   :         : 8         :                
 RESERVED_INPUT               : C11       :        :                   :         : 8         :                
 RESERVED_INPUT               : C12       :        :                   :         : 8         :                
-reg_display0[1]              : C13       : output : 2.5 V             :         : 8         : N              
+RESERVED_INPUT               : C13       :        :                   :         : 8         :                
 RESERVED_INPUT               : C14       :        :                   :         : 8         :                
 RESERVED_INPUT               : C15       :        :                   :         : 7         :                
 RESERVED_INPUT               : C16       :        :                   :         : 7         :                
@@ -385,16 +385,16 @@ RESERVED_INPUT               : D9        :        :                   :         
 RESERVED_INPUT               : D10       :        :                   :         : 8         :                
 RESERVED_INPUT               : D11       :        :                   :         : 8         :                
 RESERVED_INPUT               : D12       :        :                   :         : 8         :                
-reg_display0[2]              : D13       : output : 2.5 V             :         : 8         : N              
+RESERVED_INPUT               : D13       :        :                   :         : 8         :                
 RESERVED_INPUT               : D14       :        :                   :         : 8         :                
-reg_display0[3]              : D15       : output : 2.5 V             :         : 7         : N              
-reg_display4[0]              : D16       : output : 2.5 V             :         : 7         : N              
+RESERVED_INPUT               : D15       :        :                   :         : 7         :                
+RESERVED_INPUT               : D16       :        :                   :         : 7         :                
 RESERVED_INPUT               : D17       :        :                   :         : 7         :                
-reg_display3[1]              : D18       : output : 2.5 V             :         : 7         : N              
+RESERVED_INPUT               : D18       :        :                   :         : 7         :                
 RESERVED_INPUT               : D19       :        :                   :         : 7         :                
 RESERVED_INPUT               : D20       :        :                   :         : 7         :                
 RESERVED_INPUT               : D21       :        :                   :         : 7         :                
-reg_display1[1]              : D22       : output : 2.5 V             :         : 7         : N              
+RESERVED_INPUT               : D22       :        :                   :         : 7         :                
 RESERVED_INPUT               : D23       :        :                   :         : 7         :                
 RESERVED_INPUT               : D24       :        :                   :         : 7         :                
 RESERVED_INPUT               : D25       :        :                   :         : 7         :                
@@ -410,16 +410,16 @@ VCCIO8                       : E6        : power  :                   : 2.5V    
 RESERVED_INPUT               : E7        :        :                   :         : 8         :                
 RESERVED_INPUT               : E8        :        :                   :         : 8         :                
 VCCIO8                       : E9        : power  :                   : 2.5V    : 8         :                
-reg_display6[1]              : E10       : output : 2.5 V             :         : 8         : N              
+RESERVED_INPUT               : E10       :        :                   :         : 8         :                
 RESERVED_INPUT               : E11       :        :                   :         : 8         :                
-RESERVED_INPUT               : E12       :        :                   :         : 8         :                
+reg_display5[1]              : E12       : output : 2.5 V             :         : 8         : N              
 VCCIO8                       : E13       : power  :                   : 2.5V    : 8         :                
 RESERVED_INPUT               : E14       :        :                   :         : 8         :                
 RESERVED_INPUT               : E15       :        :                   :         : 7         :                
 VCCIO7                       : E16       : power  :                   : 2.5V    : 7         :                
 seg0[2]                      : E17       : output : 2.5 V             :         : 7         : Y              
 RESERVED_INPUT               : E18       :        :                   :         : 7         :                
-RESERVED_INPUT               : E19       :        :                   :         : 7         :                
+reg_display4[2]              : E19       : output : 2.5 V             :         : 7         : N              
 VCCIO7                       : E20       : power  :                   : 2.5V    : 7         :                
 clk                          : E21       : output : 2.5 V             :         : 7         : Y              
 reg_display7[0]              : E22       : output : 2.5 V             :         : 7         : N              
@@ -440,21 +440,21 @@ RESERVED_INPUT               : F8        :        :                   :         
 GND                          : F9        : gnd    :                   :         :           :                
 RESERVED_INPUT               : F10       :        :                   :         : 8         :                
 RESERVED_INPUT               : F11       :        :                   :         : 8         :                
-reg_display5[2]              : F12       : output : 2.5 V             :         : 8         : N              
+RESERVED_INPUT               : F12       :        :                   :         : 8         :                
 GND                          : F13       : gnd    :                   :         :           :                
 RESERVED_INPUT               : F14       :        :                   :         : 8         :                
 RESERVED_INPUT               : F15       :        :                   :         : 7         :                
 GND                          : F16       : gnd    :                   :         :           :                
 RESERVED_INPUT               : F17       :        :                   :         : 7         :                
 RESERVED_INPUT               : F18       :        :                   :         : 7         :                
-reg_display3[0]              : F19       : output : 2.5 V             :         : 7         : N              
+RESERVED_INPUT               : F19       :        :                   :         : 7         :                
 GND                          : F20       : gnd    :                   :         :           :                
 RESERVED_INPUT               : F21       :        :                   :         : 7         :                
 seg0[1]                      : F22       : output : 2.5 V             :         : 7         : Y              
 GND                          : F23       : gnd    :                   :         :           :                
 RESERVED_INPUT               : F24       :        :                   :         : 6         :                
 RESERVED_INPUT               : F25       :        :                   :         : 6         :                
-RESERVED_INPUT               : F26       :        :                   :         : 6         :                
+reg_display2[3]              : F26       : output : 2.5 V             :         : 6         : N              
 RESERVED_INPUT               : F27       :        :                   :         : 6         :                
 RESERVED_INPUT               : F28       :        :                   :         : 6         :                
 RESERVED_INPUT               : G1        :        :                   :         : 1         :                
@@ -466,7 +466,7 @@ RESERVED_INPUT               : G6        :        :                   :         
 RESERVED_INPUT               : G7        :        :                   :         : 8         :                
 RESERVED_INPUT               : G8        :        :                   :         : 8         :                
 RESERVED_INPUT               : G9        :        :                   :         : 8         :                
-reg_display7[1]              : G10       : output : 2.5 V             :         : 8         : N              
+RESERVED_INPUT               : G10       :        :                   :         : 8         :                
 RESERVED_INPUT               : G11       :        :                   :         : 8         :                
 RESERVED_INPUT               : G12       :        :                   :         : 8         :                
 RESERVED_INPUT               : G13       :        :                   :         : 8         :                
@@ -476,14 +476,14 @@ RESERVED_INPUT               : G16       :        :                   :         
 RESERVED_INPUT               : G17       :        :                   :         : 7         :                
 seg0[0]                      : G18       : output : 2.5 V             :         : 7         : Y              
 RESERVED_INPUT               : G19       :        :                   :         : 7         :                
-RESERVED_INPUT               : G20       :        :                   :         : 7         :                
-RESERVED_INPUT               : G21       :        :                   :         : 7         :                
+reg_display0[2]              : G20       : output : 2.5 V             :         : 7         : N              
+reg_display0[3]              : G21       : output : 2.5 V             :         : 7         : N              
 RESERVED_INPUT               : G22       :        :                   :         : 7         :                
 RESERVED_INPUT               : G23       :        :                   :         : 6         :                
 RESERVED_INPUT               : G24       :        :                   :         : 6         :                
 RESERVED_INPUT               : G25       :        :                   :         : 6         :                
 RESERVED_INPUT               : G26       :        :                   :         : 6         :                
-reg_display3[3]              : G27       : output : 2.5 V             :         : 6         : N              
+RESERVED_INPUT               : G27       :        :                   :         : 6         :                
 RESERVED_INPUT               : G28       :        :                   :         : 6         :                
 VCCIO1                       : H1        : power  :                   : 2.5V    : 1         :                
 GND                          : H2        : gnd    :                   :         :           :                
@@ -494,7 +494,7 @@ RESERVED_INPUT               : H6        :        :                   :         
 RESERVED_INPUT               : H7        :        :                   :         : 1         :                
 RESERVED_INPUT               : H8        :        :                   :         : 8         :                
 GNDA3                        : H9        : gnd    :                   :         :           :                
-RESERVED_INPUT               : H10       :        :                   :         : 8         :                
+reg_display7[1]              : H10       : output : 2.5 V             :         : 8         : N              
 VCCIO8                       : H11       : power  :                   : 2.5V    : 8         :                
 RESERVED_INPUT               : H12       :        :                   :         : 8         :                
 RESERVED_INPUT               : H13       :        :                   :         : 8         :                
@@ -509,7 +509,7 @@ RESERVED_INPUT               : H21       :        :                   :         
 seg0[6]                      : H22       : output : 2.5 V             :         : 6         : Y              
 RESERVED_INPUT               : H23       :        :                   :         : 6         :                
 RESERVED_INPUT               : H24       :        :                   :         : 6         :                
-RESERVED_INPUT               : H25       :        :                   :         : 6         :                
+reg_display0[0]              : H25       : output : 2.5 V             :         : 6         : N              
 RESERVED_INPUT               : H26       :        :                   :         : 6         :                
 GND                          : H27       : gnd    :                   :         :           :                
 VCCIO6                       : H28       : power  :                   : 2.5V    : 6         :                
@@ -517,7 +517,7 @@ GND+                         : J1        :        :                   :         
 GND                          : J2        : gnd    :                   :         :           :                
 RESERVED_INPUT               : J3        :        :                   :         : 1         :                
 RESERVED_INPUT               : J4        :        :                   :         : 1         :                
-reg_display4[2]              : J5        : output : 2.5 V             :         : 1         : N              
+reg_display4[1]              : J5        : output : 2.5 V             :         : 1         : N              
 RESERVED_INPUT               : J6        :        :                   :         : 1         :                
 RESERVED_INPUT               : J7        :        :                   :         : 1         :                
 VCCA3                        : J8        : power  :                   : 2.5V    :           :                
@@ -596,7 +596,7 @@ RESERVED_INPUT               : L24       :        :                   :         
 seg0[4]                      : L25       : output : 2.5 V             :         : 6         : Y              
 seg0[3]                      : L26       : output : 2.5 V             :         : 6         : Y              
 RESERVED_INPUT               : L27       :        :                   :         : 6         :                
-reg_display1[2]              : L28       : output : 2.5 V             :         : 6         : N              
+RESERVED_INPUT               : L28       :        :                   :         : 6         :                
 lcd_rw                       : M1        : output : 2.5 V             :         : 1         : Y              
 lcd_rs                       : M2        : output : 2.5 V             :         : 1         : Y              
 lcd_data[6]                  : M3        : output : 2.5 V             :         : 1         : Y              
@@ -619,10 +619,10 @@ VCCINT                       : M19       : power  :                   : 1.2V    
 GND                          : M20       : gnd    :                   :         :           :                
 RESERVED_INPUT               : M21       :        :                   :         : 6         :                
 MSEL2                        : M22       :        :                   :         : 6         :                
-RESERVED_INPUT               : M23       :        :                   :         : 6         :                
+reg_display1[3]              : M23       : output : 2.5 V             :         : 6         : N              
 seg1[0]                      : M24       : output : 2.5 V             :         : 6         : Y              
-RESERVED_INPUT               : M25       :        :                   :         : 6         :                
-RESERVED_INPUT               : M26       :        :                   :         : 6         :                
+reg_display3[1]              : M25       : output : 2.5 V             :         : 6         : N              
+reg_display3[0]              : M26       : output : 2.5 V             :         : 6         : N              
 RESERVED_INPUT               : M27       :        :                   :         : 6         :                
 RESERVED_INPUT               : M28       :        :                   :         : 6         :                
 VCCIO1                       : N1        : power  :                   : 2.5V    : 1         :                
@@ -645,12 +645,12 @@ GND                          : N17       : gnd    :                   :         
 VCCINT                       : N18       : power  :                   : 1.2V    :           :                
 GND                          : N19       : gnd    :                   :         :           :                
 VCCINT                       : N20       : power  :                   : 1.2V    :           :                
-RESERVED_INPUT               : N21       :        :                   :         : 6         :                
+reg_display2[0]              : N21       : output : 2.5 V             :         : 6         : N              
 MSEL0                        : N22       :        :                   :         : 6         :                
 GND                          : N23       : gnd    :                   :         :           :                
 VCCIO6                       : N24       : power  :                   : 2.5V    : 6         :                
-RESERVED_INPUT               : N25       :        :                   :         : 6         :                
-reg_display1[3]              : N26       : output : 2.5 V             :         : 6         : N              
+reg_display3[3]              : N25       : output : 2.5 V             :         : 6         : N              
+RESERVED_INPUT               : N26       :        :                   :         : 6         :                
 GND                          : N27       : gnd    :                   :         :           :                
 VCCIO6                       : N28       : power  :                   : 2.5V    : 6         :                
 RESERVED_INPUT               : P1        :        :                   :         : 1         :                
@@ -677,9 +677,9 @@ RESERVED_INPUT               : P21       :        :                   :         
 MSEL3                        : P22       :        :                   :         : 6         :                
 MSEL1                        : P23       :        :                   :         : 6         :                
 CONF_DONE                    : P24       :        :                   :         : 6         :                
-RESERVED_INPUT               : P25       :        :                   :         : 6         :                
-RESERVED_INPUT               : P26       :        :                   :         : 6         :                
-reg_display1[0]              : P27       : output : 2.5 V             :         : 6         : N              
+reg_display1[2]              : P25       : output : 2.5 V             :         : 6         : N              
+reg_display1[1]              : P26       : output : 2.5 V             :         : 6         : N              
+RESERVED_INPUT               : P27       :        :                   :         : 6         :                
 ~ALTERA_nCEO~ / RESERVED_OUTPUT_OPEN_DRAIN : P28       : output : 2.5 V             :         : 6         : N              
 RESERVED_INPUT               : R1        :        :                   :         : 2         :                
 RESERVED_INPUT               : R2        :        :                   :         : 2         :                
@@ -702,11 +702,11 @@ VCCINT                       : R18       : power  :                   : 1.2V    
 GND                          : R19       : gnd    :                   :         :           :                
 VCCINT                       : R20       : power  :                   : 1.2V    :           :                
 RESERVED_INPUT               : R21       :        :                   :         : 5         :                
-RESERVED_INPUT               : R22       :        :                   :         : 5         :                
+reg_display1[0]              : R22       : output : 2.5 V             :         : 5         : N              
 RESERVED_INPUT               : R23       :        :                   :         : 5         :                
 RESERVED_INPUT               : R24       :        :                   :         : 5         :                
 RESERVED_INPUT               : R25       :        :                   :         : 5         :                
-RESERVED_INPUT               : R26       :        :                   :         : 5         :                
+reg_display2[1]              : R26       : output : 2.5 V             :         : 5         : N              
 RESERVED_INPUT               : R27       :        :                   :         : 5         :                
 RESERVED_INPUT               : R28       :        :                   :         : 5         :                
 VCCIO2                       : T1        : power  :                   : 2.5V    : 2         :                
@@ -716,7 +716,7 @@ RESERVED_INPUT               : T4        :        :                   :         
 VCCIO2                       : T5        : power  :                   : 2.5V    : 2         :                
 GND                          : T6        : gnd    :                   :         :           :                
 RESERVED_INPUT               : T7        :        :                   :         : 2         :                
-RESERVED_INPUT               : T8        :        :                   :         : 2         :                
+reg_display6[1]              : T8        : output : 2.5 V             :         : 2         : N              
 VCCINT                       : T9        : power  :                   : 1.2V    :           :                
 GND                          : T10       : gnd    :                   :         :           :                
 VCCINT                       : T11       : power  :                   : 1.2V    :           :                
@@ -729,11 +729,11 @@ VCCINT                       : T17       : power  :                   : 1.2V    
 GND                          : T18       : gnd    :                   :         :           :                
 VCCINT                       : T19       : power  :                   : 1.2V    :           :                
 GND                          : T20       : gnd    :                   :         :           :                
-RESERVED_INPUT               : T21       :        :                   :         : 5         :                
+reg_display6[0]              : T21       : output : 2.5 V             :         : 5         : N              
 RESERVED_INPUT               : T22       :        :                   :         : 5         :                
 GND                          : T23       : gnd    :                   :         :           :                
 VCCIO5                       : T24       : power  :                   : 2.5V    : 5         :                
-RESERVED_INPUT               : T25       :        :                   :         : 5         :                
+reg_display3[2]              : T25       : output : 2.5 V             :         : 5         : N              
 RESERVED_INPUT               : T26       :        :                   :         : 5         :                
 GND                          : T27       : gnd    :                   :         :           :                
 VCCIO5                       : T28       : power  :                   : 2.5V    : 5         :                
@@ -758,21 +758,21 @@ VCCINT                       : U18       : power  :                   : 1.2V    
 GND                          : U19       : gnd    :                   :         :           :                
 VCCINT                       : U20       : power  :                   : 1.2V    :           :                
 seg3[1]                      : U21       : output : 2.5 V             :         : 5         : Y              
-reg_display2[2]              : U22       : output : 2.5 V             :         : 5         : N              
+RESERVED_INPUT               : U22       :        :                   :         : 5         :                
 seg1[5]                      : U23       : output : 2.5 V             :         : 5         : Y              
 seg1[6]                      : U24       : output : 2.5 V             :         : 5         : Y              
-reg_display2[3]              : U25       : output : 2.5 V             :         : 5         : N              
-reg_display2[1]              : U26       : output : 2.5 V             :         : 5         : N              
+RESERVED_INPUT               : U25       :        :                   :         : 5         :                
+RESERVED_INPUT               : U26       :        :                   :         : 5         :                
 RESERVED_INPUT               : U27       :        :                   :         : 5         :                
 RESERVED_INPUT               : U28       :        :                   :         : 5         :                
 RESERVED_INPUT               : V1        :        :                   :         : 2         :                
 RESERVED_INPUT               : V2        :        :                   :         : 2         :                
 RESERVED_INPUT               : V3        :        :                   :         : 2         :                
 RESERVED_INPUT               : V4        :        :                   :         : 2         :                
-reg_display7[2]              : V5        : output : 2.5 V             :         : 2         : N              
+RESERVED_INPUT               : V5        :        :                   :         : 2         :                
 RESERVED_INPUT               : V6        :        :                   :         : 2         :                
 RESERVED_INPUT               : V7        :        :                   :         : 2         :                
-RESERVED_INPUT               : V8        :        :                   :         : 2         :                
+reg_display7[2]              : V8        : output : 2.5 V             :         : 2         : N              
 VCCINT                       : V9        : power  :                   : 1.2V    :           :                
 GND                          : V10       : gnd    :                   :         :           :                
 VCCINT                       : V11       : power  :                   : 1.2V    :           :                
@@ -786,7 +786,7 @@ GND                          : V18       : gnd    :                   :         
 VCCINT                       : V19       : power  :                   : 1.2V    :           :                
 GND                          : V20       : gnd    :                   :         :           :                
 seg3[0]                      : V21       : output : 2.5 V             :         : 5         : Y              
-reg_display2[0]              : V22       : output : 2.5 V             :         : 5         : N              
+reg_display2[2]              : V22       : output : 2.5 V             :         : 5         : N              
 RESERVED_INPUT               : V23       :        :                   :         : 5         :                
 RESERVED_INPUT               : V24       :        :                   :         : 5         :                
 RESERVED_INPUT               : V25       :        :                   :         : 5         :                
@@ -833,8 +833,8 @@ VCCD_PLL1                    : Y9        : power  :                   : 1.2V    
 RESERVED_INPUT               : Y10       :        :                   :         : 3         :                
 GND                          : Y11       : gnd    :                   :         :           :                
 RESERVED_INPUT               : Y12       :        :                   :         : 3         :                
-reg_display5[3]              : Y13       : output : 2.5 V             :         : 3         : N              
-RESERVED_INPUT               : Y14       :        :                   :         : 3         :                
+RESERVED_INPUT               : Y13       :        :                   :         : 3         :                
+reg_display5[0]              : Y14       : output : 2.5 V             :         : 3         : N              
 RESERVED_INPUT               : Y15       :        :                   :         : 3         :                
 imm8[0]                      : Y16       : input  : 2.5 V             :         : 4         : Y              
 RESERVED_INPUT               : Y17       :        :                   :         : 4         :                

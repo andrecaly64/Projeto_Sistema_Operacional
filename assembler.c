@@ -135,7 +135,8 @@ int main(int argc, char* argv[]) {
                 strcmp(primeira_palavra, "OUT") == 0 || strcmp(primeira_palavra, "MOV") == 0 ||
                 strcmp(primeira_palavra, "NOP") == 0 || strcmp(primeira_palavra, "BTN") == 0 || 
                 strcmp(primeira_palavra, "CLI") == 0 || strcmp(primeira_palavra, "STI") == 0 ||
-                strcmp(primeira_palavra, "RETI") == 0 || strcmp(primeira_palavra, "HALT") == 0){
+                strcmp(primeira_palavra, "RETI") == 0 || strcmp(primeira_palavra, "HALT") == 0 ||
+                strcmp(primeira_palavra, "BR") == 0 || strcmp(primeira_palavra, "BL") == 0){
                 endereco_counter++;
             }
         }
@@ -145,6 +146,8 @@ int main(int argc, char* argv[]) {
 
     printf("\nGerando Codigo de Maquina....\n");
     FILE* arquivo_saida = fopen("Processador_ARM/Processador_Quase_gcd_restored/single_port_rom_init.txt", "w");
+
+    int pc_atual = org_base;
 
     while (fgets(linha, sizeof(linha), arquivo)){
         //conta instrucoes
@@ -169,7 +172,8 @@ int main(int argc, char* argv[]) {
                             strcmp(op, "MOV") == 0 || strcmp(op, "IN2") == 0 ||
                             strcmp(op, "NOP") == 0 || strcmp(op, "BTN") == 0 ||
                             strcmp(op, "CLI") == 0 || strcmp(op, "STI") == 0 ||
-                            strcmp(op, "RETI") == 0 || strcmp(op, "HALT") == 0);
+                            strcmp(op, "RETI") == 0 || strcmp(op, "HALT") == 0 ||
+                            strcmp(op, "BR") == 0 || strcmp(op, "BL") ==0);
 
         if (!eh_instrucao) {
             continue;
@@ -322,6 +326,22 @@ int main(int argc, char* argv[]) {
                 int_bin(dest_address, 20, imm20);
                 strncpy(&binario[12], imm20, 20);
             }
+            else if (strcmp(op, "BR") == 0 || strcmp(op, "BL") == 0) {
+                if (arg1[0] == '\0') {
+                    printf("Instrucao de desvio '%s' sem argumento na linha: %s\n", op , linha);
+                    exit(1);
+                }
+                if (strcmp(op, "BR") == 0) {
+                    strncpy(&binario[6], "000001", 6);
+                }
+                else {
+                    strncpy(&binario[6], "000010", 6);
+                }
+                int dest_address = get_label_endereco(arg1);
+                int offset = dest_address - pc_atual;
+                int_bin(offset, 10, src2);
+                strncpy(&binario[22], src2, 10);
+            }
         }
 
         // FORMATO 6: IN (Mapeando in1 e in2)
@@ -349,6 +369,7 @@ int main(int argc, char* argv[]) {
         // Imprime a linha final e salva
         printf("%s\n", binario);
         fprintf(arquivo_saida, "%s\n", binario);
+        pc_atual++;
     }
 
     fclose(arquivo);

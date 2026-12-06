@@ -57,19 +57,3 @@ espera_s7:
     B espera_s7
 
     B init_sistema
-.tenta_atual:
-    LDR r3, [r8, #9]
-    SUB r5, r3, r4
-    BEQ
-    B .todos_finalizados
-    B .carrega_pcb
-.todos_finalizados:
-    MOV r0, #1007
-    MOV r1, #0
-    STR r1, [r0, #0]
-    CLI
-.idle_fim:
-    B .idle_fim
-.usa_pcb2:
-    MOV r8, #470
-    B .salva_ctx

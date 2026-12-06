@@ -1,7 +1,7 @@
 module multiplexador_pc (entrada1, entrada2, saida, pc_fonte);
 
-input [9:0] entrada1, entrada2;
-output reg [9:0] saida;
+input [11:0] entrada1, entrada2;
+output reg [11:0] saida;
 input pc_fonte;
 
 always @(*)
