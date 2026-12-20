@@ -1,15 +1,20 @@
+// ====================================================================
+// CONTROLADOR DO DISPLAY LCD 16x2 DA DE2-115 (opera em clk50M = 50 MHz)
+//   Linha 1: "P:XX CMD:XX WAIT" (ou "RUN ") -> PID (MMIO 1007) e CMD (MMIO 1012)
+//   Linha 2: "Prog Count: XXXX"             -> PC atual na RAM de instrucoes (0..4095)
+// ====================================================================
 module lcd_controller (
-    input  wire        clk50M,
+    input  wire        clk50M,           // Clock nativo de 50 MHz da placa DE2-115
     input  wire        reset,
-    input  wire [11:0]  pc_instrucao,     // PC atual (0 a 1023)
-    input  wire [3:0]  pid_processo,     // Processo corrente (0 a 10)
-    input  wire [3:0]  cmd_shell,
-	 input  wire esperando_btn,
-	 input  wire [3:0]  prox_proc1,
-    input  wire [3:0]  prox_proc2,       // Segundo próximo (ex: 3)
-    input  wire [3:0]  prox_proc3,       // Terceiro próximo (ex: 4)
+    input  wire [11:0] pc_instrucao,     // PC atual de 12 bits (0 a 4095 na RAM de instrucoes)
+    input  wire [3:0]  pid_processo,     // PID atual gravado pelo SO via MMIO 1007 (0 a 10)
+    input  wire [3:0]  cmd_shell,        // Comando atual do Shell via MMIO 1012 (0 a 6)
+    input  wire        esperando_btn,    // 1 = CPU aguardando botao (exibe WAIT), 0 = RUN
+    input  wire [3:0]  prox_proc1,
+    input  wire [3:0]  prox_proc2,
+    input  wire [3:0]  prox_proc3,
 
-    // Interface física com o LCD da DE2-115
+    // Interface fisica com o modulo LCD 16x2 da DE2-115
     output wire [7:0]  lcd_data,
     output wire        lcd_rs,
     output wire        lcd_rw,
@@ -18,11 +23,11 @@ module lcd_controller (
     output wire        lcd_blon
 );
 
-    assign lcd_on   = 1'b1;
-    assign lcd_blon = 1'b1;
-    assign lcd_rw   = 1'b0;
+    assign lcd_on   = 1'b1;              // Mantem LCD ligado
+    assign lcd_blon = 1'b1;              // Mantem backlight ligado
+    assign lcd_rw   = 1'b0;              // Modo apenas escrita
 
-    // Base de tempo de 1 kHz (~1 ms) para estabilidade do LCD
+    // Divisor de 50 MHz -> pulso a cada 2 ms (500 Hz), garantindo margem para 0x01 (>1,52 ms)
     reg [19:0] clk_div;
     reg        lcd_tick;
 
@@ -30,7 +35,7 @@ module lcd_controller (
         if (reset) begin
             clk_div  <= 20'd0;
             lcd_tick <= 1'b0;
-        end else if (clk_div >= 20'd50_000) begin
+        end else if (clk_div >= 20'd100_000) begin
             clk_div  <= 20'd0;
             lcd_tick <= 1'b1;
         end else begin
@@ -39,6 +44,7 @@ module lcd_controller (
         end
     end
 
+    // Converte digito decimal (0..9) para codigo ASCII ('0'..'9')
     function [7:0] to_ascii;
         input [3:0] digit;
         begin
@@ -46,13 +52,13 @@ module lcd_controller (
         end
     endfunction
 
-    // Decomposição decimal do PC
+    // Decomposicao decimal dos 4 digitos do PC (0..4095)
     wire [3:0] pc_m = (pc_instrucao / 12'd1000) % 12'd10;
     wire [3:0] pc_c = (pc_instrucao / 12'd100)  % 12'd10;
     wire [3:0] pc_d = (pc_instrucao / 12'd10)   % 12'd10;
     wire [3:0] pc_u =  pc_instrucao % 12'd10;
 
-        // Buffer da Linha 1
+    // Buffer da Linha 1: "P:XX CMD:XX WAIT" ou "P:XX CMD:XX RUN "
     wire [7:0] linha1 [0:15];
     assign linha1[0]  = "P";
     assign linha1[1]  = ":";
@@ -71,7 +77,7 @@ module lcd_controller (
     assign linha1[14] = esperando_btn ? "I" : "N";
     assign linha1[15] = esperando_btn ? "T" : " ";
 
-    // Buffer da Linha 2
+    // Buffer da Linha 2: "Prog Count: XXXX"
     wire [7:0] linha2 [0:15];
     assign linha2[0]  = "P";
     assign linha2[1]  = "r";
@@ -90,23 +96,13 @@ module lcd_controller (
     assign linha2[14] = to_ascii(pc_d);
     assign linha2[15] = to_ascii(pc_u);
 
-    // FSM de controle do LCD
-    localparam S_BOOT       = 4'd0,
-           S_INIT_1     = 4'd1,
-           S_INIT_2     = 4'd2,
-           S_INIT_3     = 4'd3,
-           S_INIT_4     = 4'd4,
-           S_SET_LINE1  = 4'd5,
-           S_WR_LINE1   = 4'd6,
-           S_TG_LINE1   = 4'd7,
-           S_HOLD_LINE1 = 4'd8,
-           S_SET_LINE2  = 4'd9,
-           S_WR_LINE2   = 4'd10,
-           S_TG_LINE2   = 4'd11,
-           S_HOLD_LINE2 = 4'd12;
-
-    reg [3:0] state;
-    reg [3:0] idx;
+    // Sequenciador de comandos e caracteres:
+    //   0..7   : espera inicial ~16 ms apos reset
+    //   8..12  : inicializacao HD44780 (0x38, 0x38, 0x0C, 0x01, 0x06)
+    //   13..29 : comando 0x80 + 16 caracteres da Linha 1
+    //   30..46 : comando 0xC0 + 16 caracteres da Linha 2 (depois volta para 13)
+    reg [5:0] step;
+    reg [1:0] phase;         // 0=Setup (EN=0), 1=Pulso (EN=1), 2=Hold (EN=0)
     reg [7:0] out_data;
     reg       out_rs;
     reg       out_en;
@@ -115,112 +111,83 @@ module lcd_controller (
     assign lcd_rs   = out_rs;
     assign lcd_en   = out_en;
 
+    wire [5:0] off1 = step - 6'd14;
+    wire [5:0] off2 = step - 6'd31;
+
+    reg       cur_rs;
+    reg [7:0] cur_data;
+
+    always @(*) begin
+        cur_rs   = 1'b0;
+        cur_data = 8'h38;
+        if (step == 6'd8 || step == 6'd9) begin
+            cur_rs   = 1'b0;
+            cur_data = 8'h38; // 8 bits, 2 linhas, matriz 5x8
+        end else if (step == 6'd10) begin
+            cur_rs   = 1'b0;
+            cur_data = 8'h0C; // Display ligado, cursor desligado
+        end else if (step == 6'd11) begin
+            cur_rs   = 1'b0;
+            cur_data = 8'h01; // Limpa tela
+        end else if (step == 6'd12) begin
+            cur_rs   = 1'b0;
+            cur_data = 8'h06; // Incremento automatico do cursor
+        end else if (step == 6'd13) begin
+            cur_rs   = 1'b0;
+            cur_data = 8'h80; // Posiciona cursor no inicio da Linha 1
+        end else if (step >= 6'd14 && step <= 6'd29) begin
+            cur_rs   = 1'b1;
+            cur_data = linha1[off1[3:0]];
+        end else if (step == 6'd30) begin
+            cur_rs   = 1'b0;
+            cur_data = 8'hC0; // Posiciona cursor no inicio da Linha 2
+        end else if (step >= 6'd31 && step <= 6'd46) begin
+            cur_rs   = 1'b1;
+            cur_data = linha2[off2[3:0]];
+        end
+    end
+
     always @(posedge clk50M or posedge reset) begin
         if (reset) begin
-            state    <= S_BOOT;
-            idx      <= 4'd0;
+            step     <= 6'd0;
+            phase    <= 2'd0;
             out_data <= 8'h00;
             out_rs   <= 1'b0;
             out_en   <= 1'b0;
         end else if (lcd_tick) begin
-            case (state)
-                S_BOOT: begin
-                    out_en <= 1'b0;
-                    state  <= S_INIT_1;
-                end
-
-                S_INIT_1: begin
-                    out_rs   <= 1'b0;
-                    out_data <= 8'h38; // 2 linhas, 5x8 dots
-                    out_en   <= 1'b1;
-                    state    <= S_INIT_2;
-                end
-
-                S_INIT_2: begin
-                    out_en   <= 1'b0;
-                    out_rs   <= 1'b0;
-                    out_data <= 8'h0C; // Display ligado, cursor desligado
-                    state    <= S_INIT_3;
-                end
-
-                S_INIT_3: begin
-                    out_en   <= 1'b1;
-                    out_rs   <= 1'b0;
-                    out_data <= 8'h01; // Limpa LCD
-                    state    <= S_INIT_4;
-                end
-
-                S_INIT_4: begin
-                    out_en   <= 1'b0;
-                    out_rs   <= 1'b0;
-                    out_data <= 8'h06; // Incremento automático
-                    state    <= S_SET_LINE1;
-                end
-
-                // Inicia escrita da Linha 1
-                S_SET_LINE1: begin
-                    out_en   <= 1'b1;
-                    out_rs   <= 1'b0;
-                    out_data <= 8'h80; // Início Linha 1
-                    idx      <= 4'd0;
-                    state    <= S_WR_LINE1;
-                end
-
-                S_WR_LINE1: begin
-                    out_en   <= 1'b0;
-                    out_rs   <= 1'b1;
-                    out_data <= linha1[idx];
-                    state    <= S_TG_LINE1;
-                end
-
-                S_TG_LINE1: begin
-						out_en <= 1'b1;
-						if (idx == 4'd15) begin
-							state <= S_HOLD_LINE1;
-						end else begin
-							idx   <= idx + 1'b1;
-							state <= S_WR_LINE1;
-						end
-					end
-					
-					S_HOLD_LINE1: begin
-						out_en <= 1'b0;
-						state  <= S_SET_LINE2;
-					end
-
-                // Inicia escrita da Linha 2
-                S_SET_LINE2: begin
-                    out_en   <= 1'b1;
-                    out_rs   <= 1'b0;
-                    out_data <= 8'hC0; // Início Linha 2
-                    idx      <= 4'd0;
-                    state    <= S_WR_LINE2;
-                end
-
-                S_WR_LINE2: begin
-                    out_en   <= 1'b0;
-                    out_rs   <= 1'b1;
-                    out_data <= linha2[idx];
-                    state    <= S_TG_LINE2;
-                end
-
-                S_TG_LINE2: begin
-							out_en <= 1'b1;
-							if (idx == 4'd15) begin
-								state <= S_HOLD_LINE2;
-							end else begin
-								idx   <= idx + 1'b1;
-								state <= S_WR_LINE2;
-							end
-					end
-					
-					S_HOLD_LINE2: begin
-						out_en <= 1'b0;
-						state  <= S_SET_LINE1;
-						end
-
-                default: state <= S_BOOT;
-            endcase
+            if (step < 6'd8) begin
+                // Aguarda ~16 ms para estabilizacao do LCD
+                out_en <= 1'b0;
+                step   <= step + 6'd1;
+            end else begin
+                case (phase)
+                    2'd0: begin
+                        // Fase 0 (Setup): posiciona RS e DATA com EN=0
+                        out_en   <= 1'b0;
+                        out_rs   <= cur_rs;
+                        out_data <= cur_data;
+                        phase    <= 2'd1;
+                    end
+                    2'd1: begin
+                        // Fase 1 (Pulse): sobe EN=1 mantendo RS e DATA estaveis
+                        out_en <= 1'b1;
+                        phase  <= 2'd2;
+                    end
+                    2'd2: begin
+                        // Fase 2 (Hold): desce EN=0 (LCD captura o byte) mantendo RS e DATA estaveis
+                        out_en <= 1'b0;
+                        phase  <= 2'd0;
+                        if (step == 6'd46)
+                            step <= 6'd13; // Re-escreve continuamente Linha 1 e Linha 2
+                        else
+                            step <= step + 6'd1;
+                    end
+                    default: begin
+                        out_en <= 1'b0;
+                        phase  <= 2'd0;
+                    end
+                endcase
+            end
         end
     end
 

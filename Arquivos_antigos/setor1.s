@@ -6,7 +6,7 @@
     NOP
     NOP
 
-@ --- Vetor de Interrupcao (RAM 4..10) ---
+@Vetor de Interrupcao (RAM 4..10)
 isr_vetor:
     NOP
     B isr_dispatcher
@@ -16,11 +16,11 @@ isr_vetor:
     NOP
     NOP
 
-@ --- Entrada apos modo_boot 1 -> 0 (RAM 11) ---
+@Entrada apos modo_boot 1 -> 0 (RAM 11)
 main_so:
     CLI
 
-    @ Carrega Setor 4 -> RAM[64] (init_sistema)
+    @ Carrega Setor 4
     MOV r8, #1000
     MOV r9, #4
     STR r9, [r8, #0]
@@ -38,7 +38,7 @@ espera_s4:
     BEQ
     B espera_s4
 
-    @ Carrega Setor 7 -> RAM[128] (isr_dispatcher)
+    @ Carrega Setor 7
     MOV r8, #1000
     MOV r9, #7
     STR r9, [r8, #0]

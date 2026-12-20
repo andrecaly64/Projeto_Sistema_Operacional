@@ -1,6 +1,6 @@
 Archive Project report for Processador
-Sun Jul 12 16:03:16 2026
-Quartus Prime Version 20.1.0 Build 711 06/05/2020 SJ Standard Edition
+Wed Dec 16 22:44:24 2026
+Quartus Prime Version 20.1.0 Build 711 06/05/2020 SJ Lite Edition
 
 
 ---------------------
@@ -36,7 +36,7 @@ https://fpgasoftware.intel.com/eula.
 +----------------------------------------------------------------+
 ; Archive Project Summary                                        ;
 +------------------------+---------------------------------------+
-; Archive Project Status ; Successful - Sun Jul 12 16:03:16 2026 ;
+; Archive Project Status ; Successful - Wed Dec 16 22:44:24 2026 ;
 ; Revision Name          ; Processador                           ;
 ; Top-level Entity Name  ; Processador                           ;
 ; Family                 ; Cyclone IV E                          ;
@@ -54,16 +54,16 @@ Info: Archive will store files relative to the closest common parent directory
 Info (13213): Using common directory /home/andre/Documentos/Laboratorio_de_Compiladores/Compilador_C_Minus/Processador_ARM/Processador_Quase_gcd_restored/
 Info: ----------------------------------------------------------
 Info: ----------------------------------------------------------
-Info: Generated archive '/home/andre/Documentos/Laboratorio_de_Compiladores/Compilador_C_Minus/Processador_ARM/Processador_Quase_gcd_restored/Processador_Final_sort_gcd.qar'
+Info: Generated archive '/home/andre/Documentos/Laboratorio_de_Compiladores/Compilador_C_Minus/Processador_ARM/Processador_Quase_gcd_restored/Processador.qar'
 Info: ----------------------------------------------------------
 Info: ----------------------------------------------------------
 Info: Generated report 'Processador.archive.rpt'
-Info (23030): Evaluation of Tcl script /home/andre/intelFPGA/20.1/quartus/common/tcl/apps/qpm/qar.tcl was successful
+Info (23030): Evaluation of Tcl script /home/andre/intelFPGA_lite/20.1/quartus/common/tcl/apps/qpm/qar.tcl was successful
 Info: Quartus Prime Shell was successful. 0 errors, 1 warning
     Info: Peak virtual memory: 589 megabytes
-    Info: Processing ended: Sun Jul 12 16:03:16 2026
+    Info: Processing ended: Wed Dec 16 22:44:24 2026
     Info: Elapsed time: 00:00:01
-    Info: Total CPU time (on all processors): 00:00:01
+    Info: Total CPU time (on all processors): 00:00:00
 
 
 +-------------------------------------+
@@ -74,13 +74,19 @@ Info: Quartus Prime Shell was successful. 0 errors, 1 warning
 ; assignment_defaults.qdf             ;
 ; banco_de_registradores.v            ;
 ; bcd.v                               ;
+; bios_rom.v                          ;
 ; contato1.v                          ;
 ; debounce.v                          ;
+; dma_controller.v                    ;
 ; extensor_bit.v                      ;
 ; flags_reg.v                         ;
+; hd_conteudo.txt                     ;
+; hd_emulado.v                        ;
+; lcd_controller.v                    ;
 ; logica_memoria_de_dados.v           ;
 ; memoria_de_dados.v                  ;
 ; memoria_de_instrucoes.v             ;
+; memoria_ram_instrucoes.v            ;
 ; mult_in.v                           ;
 ; multiplexador1.v                    ;
 ; multiplexador2.v                    ;
@@ -94,21 +100,10 @@ Info: Quartus Prime Shell was successful. 0 errors, 1 warning
 ; Processador_assignment_defaults.qdf ;
 ; SDC1.sdc                            ;
 ; single_port_rom_init.txt            ;
+; timer.v                             ;
 ; Ula.v                               ;
 ; ula_pc.v                            ;
 ; unidade_de_controle.v               ;
-; Waveform.vwf                        ;
-; Waveform91.vwf                      ;
-; Waveform92.vwf                      ;
-; Waveform93.vwf                      ;
-; Waveform94.vwf                      ;
-; Waveform95.vwf                      ;
-; Waveform96.vwf                      ;
-; Waveform97.vwf                      ;
-; Waveform98.vwf                      ;
-; Waveform99.vwf                      ;
-; Waveform100.vwf                     ;
-; Waveform101.vwf                     ;
 +-------------------------------------+
 
 

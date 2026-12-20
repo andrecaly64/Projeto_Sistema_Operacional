@@ -1,3 +1,7 @@
+@ ====================================================================================================================
+@ SETOR 4 (RAM 64..127): INICIALIZADOR DO SISTEMA (init_sistema)
+@ Carrega o Shell, Carrega a syscall sysexec, Zera tabelas do Kernel na RAM de dados, Cria PCB 0, Sub-rotina dma_copia
+@ ====================================================================================================================
 init_sistema:
     @ Carrega Shell (Setores 8..14 -> RAM[200..647])
     MOV r3, #8

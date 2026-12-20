@@ -1,9 +1,16 @@
+@ =================================================================================================================================
+@ SETOR 7 (RAM 128..191): TRATADOR DE INTERRUPCAO E ESCALONADOR (isr_dispatcher)
+@ Salva contexto completo na PCB do PID_ATUAl, Pausa Timer e verifica causa em 1009 (1=Quantum, 2=HALT)
+@ Se HALT (2), desativa a PCB atual (status=0) liberando seus blocos, Faz ack do Timer e escolhe o proximo PID ativo em Round-Robin
+@ Atualiza PID_ATUAL (310), LCD (1007), EPC (1008) e so religa o Timer
+@ se RAM[311] == 0 restaura registradores da nova PCB e devolve a CPU via RETI
+@ =================================================================================================================================
 isr_dispatcher:
     MOV r8, #310
-    LDR r9, [r8, #0]        @ r9 = PID_ATUAL (0..10)
-    MOV r10, #10            @ multiplicador de tamanho do PCB (mantido ate .rr_loop)
+    LDR r9, [r8, #0]        @ r9 = PID_ATUAL
+    MOV r10, #10            @ multiplicador de tamanho do PCB
     MUL r8, r9, r10
-    ADDI r8, r8, #200       @ r8 = 200 + PID_ATUAL * 10
+    ADDI r8, r8, #200       @ r8 = 200 + PID_ATUAL * 10 e salvando contexto
     STR r0, [r8, #0]
     STR r1, [r8, #1]
     STR r2, [r8, #2]
@@ -28,7 +35,7 @@ isr_dispatcher:
     BEQ
     B .isr_quantum
 
-    @ Caso HALT: desativa PCB atual (blocos em 320..329 ficam livres pelo status=0)
+    @ Caso HALT: desativa PCB atual
     STR r0, [r8, #9]
 
 .isr_quantum:
@@ -53,12 +60,20 @@ isr_dispatcher:
     MOV r0, #310
     STR r9, [r0, #0]        @ atualiza PID_ATUAL
     MOV r0, #1007
-    STR r9, [r0, #0]        @ atualiza LCD (00..10)
+    STR r9, [r0, #0]        @ atualiza LCD
     LDR r0, [r8, #8]
     MOV r2, #1008
     STR r0, [r2, #0]        @ restaura EPC na porta 1008
+    MOV r0, #311
+    LDR r2, [r0, #0]
+    SUBI r5, r2, #1
+    BEQ
+    B .religa_timer
+    B .skip_timer
+.religa_timer:
     MOV r0, #1005
-    STR r1, [r0, #0]        @ religa Timer (r1 ainda vale 1)
+    STR r1, [r0, #0]        @ religa Timer 
+.skip_timer:
     LDR r0, [r8, #0]
     LDR r1, [r8, #1]
     LDR r2, [r8, #2]
