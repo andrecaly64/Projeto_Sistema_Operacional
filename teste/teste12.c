@@ -1,0 +1,8 @@
+/*soma de dois numeros*/
+void main(void) {
+    int a;
+    int b;
+    a = input();
+    b = input();
+    output(a + b);
+}

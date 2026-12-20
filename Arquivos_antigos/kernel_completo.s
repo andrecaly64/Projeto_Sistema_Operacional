@@ -221,8 +221,16 @@ isr_dispatcher:
     LDR r0, [r8, #8]
     MOV r2, #1008
     STR r0, [r2, #0]        @ restaura EPC na porta 1008
+    MOV r0, #311
+    LDR r2, [r0, #0]
+    SUBI r5, r2, #1
+    BEQ
+    B .religa_timer
+    B .skip_timer
+.religa_timer:
     MOV r0, #1005
     STR r1, [r0, #0]        @ religa Timer (r1 ainda vale 1)
+.skip_timer:
     LDR r0, [r8, #0]
     LDR r1, [r8, #1]
     LDR r2, [r8, #2]
@@ -232,11 +240,5 @@ isr_dispatcher:
     LDR sp, [r8, #6]
     LDR lr, [r8, #7]
     RETI
-    NOP
-    NOP
-    NOP
-    NOP
-    NOP
-    NOP
     NOP
     NOP

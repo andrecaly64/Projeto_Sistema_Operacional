@@ -1,3 +1,8 @@
+@ ==============================================================================================================================
+@ SETORES 5..6 (RAM 1024..1151): CHAMADA DE SISTEMA sysexec
+@ Le setor inicial e tamanho no Setor 0, Aloca um PID livre e 1 ou 2 blocos contiguos livres, Copia o programa PIC do HD via DMA
+@ Inicializa PCB[pid], Retorna o PID alocado em r0, Sub-rotina .is_blk_free: retorna r4=1 se livre, 0 se ocupado
+@ ==============================================================================================================================
 sysexec:
     CPY r7, lr              @ salva retorno no Shell
     SUBI r3, r7, #0

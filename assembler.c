@@ -339,8 +339,9 @@ int main(int argc, char* argv[]) {
                 }
                 int dest_address = get_label_endereco(arg1);
                 int offset = dest_address - pc_atual;
-                int_bin(offset, 10, src2);
-                strncpy(&binario[22], src2, 10);
+                char offset12[13];
+                int_bin(offset, 12, offset12);
+                strncpy(&binario[20], offset12, 12);
             }
         }
 
